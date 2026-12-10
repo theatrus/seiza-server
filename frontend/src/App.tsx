@@ -337,10 +337,6 @@ function DownloadIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4h14v-4" /></svg>
 }
 
-function MacAppIcon() {
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="2" /><path d="M3 10h26M8 8h.01M12 8h.01M13 28h6M16 24v4" /></svg>
-}
-
 function ImagePluginIcon() {
   return <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="2" /><circle cx="11" cy="11" r="2" /><path d="m4 23 7-7 5 5 5-8 7 10" /></svg>
 }
@@ -435,7 +431,8 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
         <p className="intro">Find the stars, galaxies and nebulae in a sky photo. With Seiza Desktop, browse a night’s captures, stack the frames or fly through a finished image in a parallax video.</p>
         <div className="actions">
           {solveEnabled && <Link to="/solve" className="button">Plate-solve an image</Link>}
-          <a href="#downloads" className="button secondary desktop-download"><DownloadIcon />Download Seiza Desktop</a>
+          <a href="#desktop-downloads" className="button secondary desktop-download"><DownloadIcon />Download Seiza Desktop</a>
+          <a href="#what-to-choose">What to choose</a>
         </div>
         {solveEnabled && <p className="hero-hint">Upload a sky photo or FITS file to measure its sky position, scale and rotation.</p>}
         <div className="text-links hero-links">
@@ -452,36 +449,50 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
     </section>
 
     <section className="desktop-apps" id="downloads" aria-labelledby="desktop-apps-heading">
-      <div className="desktop-apps-intro">
+      <div className="desktop-apps-intro" id="what-to-choose">
         <p className="eyebrow">DESKTOP APPS &amp; PLUGINS</p>
-        <h2 id="desktop-apps-heading">Choose a tool for your images</h2>
+        <h2 id="desktop-apps-heading">What to choose</h2>
       </div>
       <div className="desktop-app-grid">
-        <article className="desktop-app-card">
-          <span className="desktop-app-icon"><MacAppIcon /></span>
-          <div><h3>Seiza Desktop</h3><p>Preview FITS and XISF files in Finder or File Explorer. Open Seiza Desktop to identify stars, stack a folder of exposures or turn a finished picture into a parallax video.</p></div>
+        <article className="desktop-app-card" id="desktop-downloads" aria-labelledby="desktop-choice">
+          <img src="/favicon.png" width="40" height="40" alt="" />
+          <div>
+            <h3 id="desktop-choice">Browse frames in Seiza Desktop</h3>
+            <p>Preview FITS and XISF files in Finder or File Explorer. Open a folder to flip through a night’s exposures, inspect stars or make a quick stack.</p>
+            <p>Making a video? Use the <a href="#parallax-video">parallax tool in Seiza Desktop</a> to fly through a finished image.</p>
+          </div>
           <div className="platform-downloads">
-            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />Download for Mac</a><small>Apple silicon and Intel. Homebrew: <code>brew install --cask theatrus/seiza/seiza-mac</code></small></div>
+            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />Download for Mac</a><small>Apple silicon and Intel. Install with Homebrew using <code>brew install --cask theatrus/seiza/seiza-mac</code>.</small></div>
             <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-win/releases/latest"><DownloadIcon />Download for Windows</a><small>Windows 11 24H2+ · x64 MSI</small></div>
           </div>
         </article>
-        <article className="desktop-app-card">
-          <span className="desktop-app-icon"><ImagePluginIcon /></span>
-          <div><h3>FITS and XISF for Photoshop</h3><p>Open FITS or XISF files in Photoshop as 32-bit float or 16-bit integer images. Debayer to RGB if needed. Save in the original format with the source metadata.</p></div>
-          <a className="button secondary desktop-download" href="https://github.com/theatrus/xisf-photoshop/releases/latest"><DownloadIcon />Download Photoshop plugins</a>
-          <small>Windows x64 installer · drag-and-drop macOS DMG · signed plugins for both platforms</small>
-        </article>
-        <article className="desktop-app-card">
-          <img src="/guard.svg" width="40" height="40" alt="" />
-          <div><h3>PSF Guard</h3><p>Plan a night across your rigs. Review frames by target and filter, check for clouds or drift, and stack the exposures you accept.</p></div>
-          <a className="button secondary desktop-download" href="https://psf-guard.com/#install">Get PSF Guard</a>
-          <small>Windows, macOS and Linux</small>
-        </article>
-        <article className="desktop-app-card">
+        <article className="desktop-app-card" aria-labelledby="studio-choice">
           <img src="/studio.svg" width="40" height="40" alt="" />
-          <div><h3>PSF Studio</h3><p>Open your stacked channels. Stretch the nebula, adjust the stars on their own layer and watch the final picture update on the GPU. Export in SDR or HDR.</p></div>
-          <a className="button secondary desktop-download" href="https://psf.studio/#live-stretch">Watch a live stretch</a>
+          <div>
+            <h3 id="studio-choice">Edit a stack in PSF Studio</h3>
+            <p>Combine your stacked channels into a color image. Stretch the faint nebula and adjust the stars on their own layer. Each edit updates the final picture on the GPU. Export in SDR or HDR.</p>
+            <p><a href="https://psf.studio/#live-stretch">Watch a live stretch</a></p>
+          </div>
+          <a className="button secondary desktop-download" href="https://psf.studio/#download"><DownloadIcon />Get PSF Studio</a>
           <small>Windows, macOS and Linux</small>
+        </article>
+        <article className="desktop-app-card" aria-labelledby="guard-choice">
+          <img src="/guard.svg" width="40" height="40" alt="" />
+          <div>
+            <h3 id="guard-choice">Plan and grade in PSF Guard</h3>
+            <p>Plan targets across your rigs and keep a catalog of your exposures. Review frames by target and filter, check for clouds or drift, and stack the frames you accept.</p>
+          </div>
+          <a className="button secondary desktop-download" href="https://psf-guard.com/#install"><DownloadIcon />Get PSF Guard</a>
+          <small>Windows, macOS and Linux</small>
+        </article>
+        <article className="desktop-app-card" aria-labelledby="photoshop-choice">
+          <span className="desktop-app-icon"><ImagePluginIcon /></span>
+          <div>
+            <h3 id="photoshop-choice">Open FITS and XISF in Photoshop</h3>
+            <p>Already edit in Adobe Photoshop? Install the file-format plugins to open frames as 32-bit float or rescaled 16-bit images. Debayer to RGB if needed. Save in the original format to keep the source metadata.</p>
+          </div>
+          <a className="button secondary desktop-download" href="https://github.com/theatrus/xisf-photoshop/releases/latest"><DownloadIcon />Download Photoshop plugins</a>
+          <small>Photoshop for macOS or Windows x64</small>
         </article>
       </div>
     </section>
