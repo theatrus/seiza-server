@@ -316,10 +316,11 @@ export default function App() {
 
 function SiteHeader({ accountsEnabled, account, solveEnabled }: { accountsEnabled: boolean; account: AccountDetails | null; solveEnabled: boolean }) {
   return <nav className="site-nav" aria-label="Primary navigation">
-    <Link to="/" className="brand-link">
-      <img src="/seiza-mark.png" alt="" width="38" height="38" />
-      <span><strong>Seiza</strong><small>星座 · せいざ</small></span>
-    </Link>
+    <div className="product-links" role="group" aria-label="Products">
+      <a href="https://psf-guard.com/"><img src="/guard.svg" width="24" height="24" alt="" />PSF Guard</a>
+      <a href="https://psf.studio/"><img src="/studio.svg" width="24" height="24" alt="" />PSF Studio</a>
+      <a href="/" aria-current="true"><img src="/favicon.png" width="24" height="24" alt="" />Seiza</a>
+    </div>
     <div className="nav-links">
       <Link to="/">About</Link>
       <a href="/#downloads">Downloads</a>
@@ -334,18 +335,6 @@ function SiteHeader({ accountsEnabled, account, solveEnabled }: { accountsEnable
 
 function DownloadIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4h14v-4" /></svg>
-}
-
-function MacAppIcon() {
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="2" /><path d="M3 10h26M8 8h.01M12 8h.01M13 28h6M16 24v4" /></svg>
-}
-
-function WindowsAppIcon() {
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5l12-1v11H3V5Zm14-1 12-1v12H17V4ZM3 17h12v11L3 27V17Zm14 0h12v12l-12-1V17Z" /></svg>
-}
-
-function ImageGraderIcon() {
-  return <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 6 7v8c0 6.5 4.3 11 10 14 5.7-3 10-7.5 10-14V7L16 3Z" /><path d="m11.5 16 3 3 6-6.5" /></svg>
 }
 
 function ImagePluginIcon() {
@@ -427,10 +416,11 @@ function TourBackdrop({ ready }: { ready: boolean }) {
 function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
   const tour = useParallaxTour()
   const backdrop = tour !== 'missing'
-  const downloads = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (window.location.hash === '#downloads') downloads.current?.scrollIntoView()
-  }, [])
+    if (tour !== 'checking' && window.location.hash) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+    }
+  }, [tour])
 
   return <main>
     <section className={backdrop ? 'hero hero-tour' : 'hero'}>
@@ -438,12 +428,13 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       <div className="hero-copy">
         <p className="eyebrow">OPEN-SOURCE ASTROMETRY</p>
         <h1>Map your image to the sky.</h1>
-        <p className="intro">Seiza is a Rust toolkit for astronomical images: a very fast plate solver, FITS and XISF I/O, processing and stacking, sky catalogs, and parallax videos that fly through your image’s stars.</p>
+        <p className="intro">Find the stars, galaxies and nebulae in a sky photo. With Seiza Desktop, browse a night’s captures, stack the frames or fly through a finished image in a parallax video.</p>
         <div className="actions">
           {solveEnabled && <Link to="/solve" className="button">Plate-solve an image</Link>}
-          <a href="#downloads" className="button secondary desktop-download"><DownloadIcon />Download Seiza</a>
+          <a href="#desktop-downloads" className="button secondary desktop-download"><DownloadIcon />Download Seiza Desktop</a>
+          <a href="#what-to-choose">What to choose</a>
         </div>
-        {solveEnabled && <p className="hero-hint">Upload a sky photo or FITS file. Seiza works out where it points and labels the stars and objects in it.</p>}
+        {solveEnabled && <p className="hero-hint">Upload a sky photo or FITS file to measure its sky position, scale and rotation.</p>}
         <div className="text-links hero-links">
           <a href="https://github.com/theatrus/seiza">Explore the source <span aria-hidden="true">↗</span></a>
           <Link to="/data-sources">See our data sources <span aria-hidden="true">→</span></Link>
@@ -457,38 +448,51 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       </div>}
     </section>
 
-    <section ref={downloads} className="desktop-apps" id="downloads" aria-labelledby="desktop-apps-heading">
-      <div className="desktop-apps-intro">
+    <section className="desktop-apps" id="downloads" aria-labelledby="desktop-apps-heading">
+      <div className="desktop-apps-intro" id="what-to-choose">
         <p className="eyebrow">DESKTOP APPS &amp; PLUGINS</p>
-        <h2 id="desktop-apps-heading">Browse, solve, and edit on your own computer.</h2>
-        <p>Seiza’s desktop apps and Photoshop plugins keep image work local.</p>
+        <h2 id="desktop-apps-heading">What to choose</h2>
       </div>
       <div className="desktop-app-grid">
-        <article className="desktop-app-card">
-          <span className="desktop-app-icon"><MacAppIcon /></span>
-          <div><h3>Seiza for macOS</h3><p>Browse FITS and XISF folders, stretch and stack images, solve with local catalogs, and turn finished images into editable parallax tours with native video export.</p></div>
-          <a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />macOS releases</a>
-          <small>Universal downloads for Apple silicon and Intel · or <code>brew install --cask theatrus/seiza/seiza-mac</code></small>
-        </article>
-        <article className="desktop-app-card">
-          <span className="desktop-app-icon windows"><WindowsAppIcon /></span>
-          <div><h3>Seiza for Windows</h3><p>Use a fast GPU-backed viewer, live image processing, image stacks, local plate solving, catalog overlays, and full-size exports. Turn finished images into editable parallax tours with native video export.</p></div>
-          <a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-win/releases/latest"><DownloadIcon />Download for Windows</a>
-          <small>Windows 11 24H2+ · x64 MSI</small>
-        </article>
-        <article className="desktop-app-card">
-          <span className="desktop-app-icon"><ImagePluginIcon /></span>
-          <div><h3>FITS and XISF for Photoshop</h3><p>Open astronomy images as Float32 or rescaled 16-bit integer, optionally debayer to RGB, and save at the document’s depth while retaining source metadata in the same format.</p></div>
-          <a className="button secondary desktop-download" href="https://github.com/theatrus/xisf-photoshop/releases/latest"><DownloadIcon />Download Photoshop plugins</a>
-          <small>Windows x64 installer · drag-and-drop macOS DMG · signed plugins for both platforms</small>
-        </article>
-        <article className="desktop-app-card desktop-app-strip">
-          <span className="desktop-app-icon"><ImageGraderIcon /></span>
-          <div><h3>PSF Guard</h3><p>Catalog and grade whole imaging sessions. PSF Guard sorts FITS frames by target, session, and filter, flags clouds, drift, and off-target frames with Seiza plate solves, and builds stack previews.</p></div>
-          <div className="desktop-app-strip-action">
-            <a className="button secondary desktop-download" href="https://psf-guard.com/"><DownloadIcon />Download PSF Guard</a>
-            <small>Windows, macOS, and Linux</small>
+        <article className="desktop-app-card" id="desktop-downloads" aria-labelledby="desktop-choice">
+          <img src="/favicon.png" width="40" height="40" alt="" />
+          <div>
+            <h3 id="desktop-choice">Browse frames in Seiza Desktop</h3>
+            <p>Preview FITS and XISF files in Finder or File Explorer. Open a folder to flip through a night’s exposures, inspect stars or make a quick stack.</p>
+            <p>Making a video? Use the <a href="#parallax-video">parallax tool in Seiza Desktop</a> to fly through a finished image.</p>
           </div>
+          <div className="platform-downloads">
+            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />Download for Mac</a><small>Apple silicon and Intel. Install with Homebrew using <code>brew install --cask theatrus/seiza/seiza-mac</code>.</small></div>
+            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-win/releases/latest"><DownloadIcon />Download for Windows</a><small>Windows 11 24H2+ · x64 MSI</small></div>
+          </div>
+        </article>
+        <article className="desktop-app-card" aria-labelledby="studio-choice">
+          <img src="/studio.svg" width="40" height="40" alt="" />
+          <div>
+            <h3 id="studio-choice">Edit a stack in PSF Studio</h3>
+            <p>Combine your stacked channels into a color image. Stretch the faint nebula and adjust the stars on their own layer. Each edit updates the final picture on the GPU. Export in SDR or HDR.</p>
+            <p><a href="https://psf.studio/#live-stretch">Watch a live stretch</a></p>
+          </div>
+          <a className="button secondary desktop-download" href="https://psf.studio/#download"><DownloadIcon />Get PSF Studio</a>
+          <small>Windows, macOS and Linux</small>
+        </article>
+        <article className="desktop-app-card" aria-labelledby="guard-choice">
+          <img src="/guard.svg" width="40" height="40" alt="" />
+          <div>
+            <h3 id="guard-choice">Plan and grade in PSF Guard</h3>
+            <p>Plan targets across your rigs and keep a catalog of your exposures. Review frames by target and filter, check for clouds or drift, and stack the frames you accept.</p>
+          </div>
+          <a className="button secondary desktop-download" href="https://psf-guard.com/#install"><DownloadIcon />Get PSF Guard</a>
+          <small>Windows, macOS and Linux</small>
+        </article>
+        <article className="desktop-app-card" aria-labelledby="photoshop-choice">
+          <span className="desktop-app-icon"><ImagePluginIcon /></span>
+          <div>
+            <h3 id="photoshop-choice">Open FITS and XISF in Photoshop</h3>
+            <p>Already edit in Adobe Photoshop? Install the file-format plugins to open frames as 32-bit float or rescaled 16-bit images. Debayer to RGB if needed. Save in the original format to keep the source metadata.</p>
+          </div>
+          <a className="button secondary desktop-download" href="https://github.com/theatrus/xisf-photoshop/releases/latest"><DownloadIcon />Download Photoshop plugins</a>
+          <small>Photoshop for macOS or Windows x64</small>
         </article>
       </div>
     </section>
@@ -500,10 +504,10 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       </div>
       <div className="about-copy">
         <p>Seiza solves a finished image, places each star at its Gaia distance and the nebula at its own, and flies a camera through the scene. Near stars slide past far ones as it moves.</p>
-        <p>Plan the stops and titles yourself, or let Seiza choose them, and export a video that loops. Choose <strong>File → Parallax Video…</strong> in Seiza for macOS or <strong>More options → Parallax video…</strong> on the toolbar in Seiza for Windows, or run <code>seiza parallax-video</code>.</p>
+        <p>Set your own stops and titles, or let Seiza choose them. In Seiza Desktop on Mac, choose <strong>File → Parallax Video…</strong>. On Windows, choose <strong>More options → Parallax video…</strong> in the toolbar. From the command line, run <code>seiza parallax-video</code>.</p>
         <div className="text-links">
-          <a href="https://github.com/theatrus/seiza-mac/releases/latest">Seiza for macOS <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/theatrus/seiza-win/releases/latest">Seiza for Windows <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/theatrus/seiza-mac/releases/latest">Seiza Desktop for Mac <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/theatrus/seiza-win/releases/latest">Seiza Desktop for Windows <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza/tree/main/seiza-cli#parallax-fly-through-videos">Command-line guide <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -535,13 +539,34 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       </div>
     </section>
 
+    <section className="about-card" aria-labelledby="developers">
+      <div>
+        <p className="eyebrow">RUST AND PYTHON</p>
+        <h2 id="developers">Build with Seiza</h2>
+      </div>
+      <div className="about-copy">
+        <p><strong>Rust.</strong> Embed plate solving in a viewer, or use the individual crates to build an imaging pipeline. Read a FITS or XISF frame, measure its stars and match them to a catalog. The resulting WCS converts a click on the image into a position on the sky.</p>
+        <p><strong>Python.</strong> Install the <code>seiza</code> wheel to run the Rust routines locally. Solve a file or detect stars in a NumPy array. Analyze a folder of exposures to see how noise changes as you add frames.</p>
+        <p>The toolkit also calibrates and stacks frames, fits gradients, combines narrowband channels and renders parallax tours. Choose the crates for the steps your application needs.</p>
+        <div className="text-links">
+          <a href="/docs/api#rust-api">Rust example</a>
+          <a href="/docs/api#python-api">Python examples</a>
+          <a href="/docs/api#crates">Browse the crates</a>
+          <a href="https://docs.rs/seiza/">Rustdoc</a>
+          <a href="/docs/python/seiza.html">Python API reference</a>
+          <a href="https://pypi.org/project/seiza/">Seiza on PyPI</a>
+        </div>
+      </div>
+    </section>
+
     <section className="about-card integration-card" aria-labelledby="application-integrations">
       <div>
         <p className="eyebrow">APPLICATION INTEGRATIONS</p>
         <h2 id="application-integrations">Use Seiza in the tools you already have.</h2>
       </div>
       <div className="about-copy">
-        <p><strong>PSF Guard</strong> uses Seiza for image grading, plate solving, WCS overlays, and astrometric checks across N.I.N.A. sequences. Developers can <code>pip install seiza</code>. N.I.N.A. and Siril can use the pre-built CLI, and Homebrew users can <code>brew install theatrus/seiza/seiza</code>.</p>
+        <p><strong>PSF Guard</strong> uses Seiza for image grading, plate solving, WCS overlays, and astrometric checks across N.I.N.A. sequences. In N.I.N.A., use the <a href="https://github.com/theatrus/seiza-nina">Seiza plate solver plugin</a>. In Siril, use the Seiza CLI. For Python, run <code>pip install seiza</code>. To install the CLI with Homebrew, run <code>brew install theatrus/seiza/seiza</code>.</p>
+        <p><a href="https://bortle.com/">Bortle.com</a> also uses Seiza in its astrophotography tools. Explore its <a href="https://bortle.com/platesolve">wide-field plate solver</a> or use its planner to choose targets for a night’s observing.</p>
         <div className="text-links">
           <a href="https://github.com/theatrus/psf-guard">PSF Guard <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza/tree/main/seiza-py">Python bindings <span aria-hidden="true">↗</span></a>
@@ -558,6 +583,15 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       <div className="about-copy">
         <p>Seiza (星座, せいざ) is Japanese for “constellation.” The library and this service were created by <strong><a href="https://theatr.us">Yann Ramin</a></strong> to provide a modern, embeddable plate solver for observatories, imaging tools, and curious skywatchers.</p>
         <p>The project is released under the Apache License 2.0. Use the Rust crate directly, integrate the HTTP API, or run this server on your own infrastructure.</p>
+        <h3 id="contributors">Contributors</h3>
+        <p><a href="https://github.com/theatrus">Yann Ramin (@theatrus)</a> created Seiza. Other contributors helped bring these tools to photographers.</p>
+        <ul>
+          <li><a href="https://github.com/ppicazo">Paul Picazo (@ppicazo)</a> contributed to stacking, photometry and <a href="https://github.com/theatrus/seiza/pull/508">sensor tilt analysis across exposures</a>.</li>
+          <li><a href="https://github.com/huxulm">@huxulm</a> added <a href="https://github.com/theatrus/seiza/pull/165">CLI commands to read and edit FITS headers</a>.</li>
+          <li><a href="https://github.com/sparkcyf">@sparkcyf</a> added <a href="https://github.com/theatrus/seiza/pull/210">smartphone JPEG metadata support for wide-field solving</a>.</li>
+        </ul>
+        <p>Dependabot contributes automated dependency updates.</p>
+        <p>Browse the contributor histories for <a href="https://github.com/theatrus/seiza/graphs/contributors">Seiza core</a>, <a href="https://github.com/theatrus/seiza-server/graphs/contributors">Seiza Server</a>, <a href="https://github.com/theatrus/seiza-mac/graphs/contributors">Mac</a> and <a href="https://github.com/theatrus/seiza-win/graphs/contributors">Windows</a>.</p>
         <div className="text-links">
           <a href="https://crates.io/crates/seiza">seiza on crates.io <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza-server">server on GitHub <span aria-hidden="true">↗</span></a>

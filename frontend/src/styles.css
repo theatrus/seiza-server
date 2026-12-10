@@ -7,11 +7,11 @@ a:hover { color: #d5f6f9; }
 .site-shell { min-height: 100vh; overflow-x: clip; }
 .site-nav, main, footer { width: min(1160px, calc(100% - 2rem)); margin-inline: auto; }
 .site-nav { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 86px; border-bottom: 1px solid rgb(128 177 191 / 20%); }
-.brand-link { display: flex; align-items: center; gap: .65rem; color: #f8fbfc; }
-.brand-link img { object-fit: contain; }
-.brand-link span { display: grid; line-height: 1; }
-.brand-link strong { font-family: Georgia, serif; font-size: 1.28rem; letter-spacing: .02em; }
-.brand-link small { margin-top: .38rem; color: #7fa3ad; font-size: .64rem; letter-spacing: .13em; }
+.product-links { display: flex; align-items: center; flex: none; gap: .15rem; padding: .15rem; border: 1px solid #31515b; border-radius: .65rem; }
+.product-links a { display: flex; align-items: center; gap: .45rem; padding: .26rem .65rem; border-radius: .45rem; color: #d8e8eb; font-weight: 650; white-space: nowrap; }
+.product-links a[aria-current] { color: #e9c46a; background: #302c21; box-shadow: inset 0 -2px #e9c46a; }
+.product-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.product-links a:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
 .nav-links { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .35rem 1.2rem; font-size: .88rem; font-weight: 750; }
 .nav-links > a { white-space: nowrap; }
 main { padding-block: 3.5rem 6rem; }
@@ -49,17 +49,17 @@ button:disabled { cursor: wait; opacity: .65; }
 .hero-tour-caption code, .parallax-card code { padding: .08rem .25rem; border-radius: 3px; color: #bcebee; background: rgb(16 37 45 / 85%); font-size: .9em; }
 .parallax-card { margin-bottom: 5rem; }
 .desktop-apps { display: grid; gap: 2rem; padding: 2rem 0 5rem; }
-.desktop-apps-intro > p:last-child { max-width: 600px; color: #91a8b0; line-height: 1.65; }
-.desktop-app-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.desktop-app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .desktop-app-card { display: grid; grid-template-rows: auto 1fr auto auto; gap: 1rem; min-width: 0; padding: 1.5rem; border: 1px solid #31515b; border-radius: 8px; background: linear-gradient(145deg, rgb(12 39 47 / 90%), rgb(9 26 33 / 80%)); }
 .desktop-app-icon { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border: 1px solid #456b76; border-radius: 7px; color: #9ce6ee; background: #102a32; }
 .desktop-app-icon svg { width: 1.7rem; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.desktop-app-icon.windows svg { fill: currentcolor; stroke: none; }
+.platform-downloads { display: flex; flex-wrap: wrap; gap: 1rem; grid-row: span 2; }
+.platform-downloads > div { flex: 1 1 12rem; min-width: 0; }
+.platform-downloads small { display: block; margin-top: .5rem; overflow-wrap: anywhere; }
 .desktop-app-card h3 { margin-bottom: .45rem; color: #eef6f7; font-size: 1rem; }
 .desktop-app-card p { margin: 0; color: #91a8b0; font-size: .82rem; line-height: 1.6; }
+.desktop-app-card p + p { margin-top: .6rem; }
 .desktop-app-card small { color: #718f98; font-size: .68rem; line-height: 1.45; }
-.desktop-app-strip { grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.25rem; padding-block: 1.1rem; }
-.desktop-app-strip-action { display: grid; justify-items: end; gap: .45rem; }
 .desktop-download { gap: .55rem; }
 .desktop-download svg { width: 1rem; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .story-grid { display: grid; grid-template-columns: .75fr 1.25fr; gap: clamp(2rem, 8vw, 8rem); padding: 5rem 0; border-top: 1px solid rgb(128 177 191 / 20%); }
@@ -452,8 +452,6 @@ footer { display: flex; justify-content: space-between; gap: 1rem; padding-block
   .nav-links { justify-content: flex-start; gap: .25rem .9rem; }
   .nav-links > a:not(.button) { padding-block: .45rem; }
   .desktop-app-grid { grid-template-columns: 1fr; }
-  .desktop-app-strip { grid-template-columns: 1fr; align-items: start; padding-block: 1.5rem; }
-  .desktop-app-strip-action { justify-items: start; }
   .hero, .desktop-apps, .story-grid, .about-card { grid-template-columns: 1fr; }
   .auth-grid { grid-template-columns: 1fr; }
   .api-hero { grid-template-columns: 1fr; }
@@ -527,4 +525,22 @@ footer { display: flex; justify-content: space-between; gap: 1rem; padding-block
   .donation-details > summary, .donation-reminder { align-items: flex-start; flex-direction: column; }
   .footprint-wrap li { flex-direction: column; }
   footer { flex-direction: column; }
+}
+
+@media (width <= 432px) {
+  .product-links a { gap: .25rem; padding-inline: .19rem; font-size: .875rem; }
+  .product-links img { width: 20px; height: 20px; }
+}
+
+@media (width <= 360px) {
+  .product-links { align-self: stretch; }
+  .product-links a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: .2rem; padding: .35rem .15rem; }
+}
+
+.crate-list { margin: .8rem 0 2rem; }
+.crate-list > div { display: grid; grid-template-columns: minmax(11rem, .4fr) 1fr; gap: .5rem 1rem; padding: .65rem 0; border-bottom: 1px solid #294851; }
+.crate-list dd { margin: 0; color: #b1c5cc; line-height: 1.55; }
+
+@media (width <= 600px) {
+  .crate-list > div { grid-template-columns: 1fr; gap: .25rem; }
 }
