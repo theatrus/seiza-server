@@ -1,4 +1,5 @@
-import { ReactNode, useRef, useState } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
+import { CrateGuide } from './CrateGuide'
 
 const multipartExample = `curl -X POST https://seiza.fyi/api/v1/solves \\
   -F 'file=@M31.fits' \\
@@ -84,13 +85,39 @@ const errorExample = `{
   }
 }`
 
+const rustSolve = `use std::path::Path;
+use seiza::image_solve::{solve_image, ImageSolveOptions};
+use seiza::SolveLimits;
+
+fn main() -> Result<(), seiza::Error> {
+    let options = ImageSolveOptions {
+        catalog_directory: Some(Path::new("catalogs")),
+        min_scale_arcsec_px: 0.1,
+        max_scale_arcsec_px: 20.0,
+        sip_order: 3,
+    };
+    let image = solve_image(Path::new("M31.fits"), &options, &SolveLimits::default())?;
+    let (ra, dec) = image.solution.wcs.pixel_to_world(100.0, 200.0);
+    println!("{:?}: {ra:.5}, {dec:.5} degrees", image.source);
+    Ok(())
+}`
+
+const pythonSolve = `import seiza
+
+result = seiza.solve_image("M31.fits", catalog_dir="catalogs", sip_order=3)
+ra, dec = result.wcs.pixel_to_world(100.0, 200.0)
+print(result.source, ra, dec)`
+
 export function ApiDocsPage() {
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [])
   return <main className="api-docs-page">
     <header className="api-hero">
       <div>
-        <p className="eyebrow">SEIZA SERVER API</p>
+        <p className="eyebrow">DEVELOPER GUIDE</p>
         <h1>Plate solving for software, scripts, and observatories.</h1>
-        <p className="intro">Submit an image, leave the solve in the durable queue, and poll an opaque result URL for WCS calibration, catalog metadata, and optional satellite-track context. The native API is JSON-first; an Astrometry.net-compatible subset is available for existing clients.</p>
+        <p className="intro">Use the HTTP API to queue a solve on a server. Use Rust or Python to process frames on your own machine. All three can return a world coordinate system (WCS) that maps pixels to sky coordinates.</p>
       </div>
       <div className="api-base-url" aria-label="API base URL">
         <span>Base URL</span>
@@ -103,6 +130,9 @@ export function ApiDocsPage() {
       <aside className="api-toc" aria-label="API documentation sections">
         <strong>On this page</strong>
         <a href="#quick-start">Quick start</a>
+        <a href="#rust-api">Rust API</a>
+        <a href="#python-api">Python API</a>
+        <a href="#crates">Crate guide</a>
         <a href="#integrations">Integrations</a>
         <a href="#native-api">Native API</a>
         <a href="#solve-options">Solve options</a>
@@ -125,6 +155,31 @@ export function ApiDocsPage() {
           <div className="api-note"><strong>Your images remain yours.</strong><span>Ordinary uploads are stored only temporarily to provide the solve. Seiza does not claim ownership and does not retain the image long-term unless the user explicitly contributes it.</span></div>
         </DocSection>
 
+        <DocSection id="rust-api" eyebrow="LOCAL PROCESSING" title="Embed the solver in a Rust app">
+          <p>Add <code>seiza</code> to your Cargo project with <code>cargo add seiza</code>. For this example, put an image at <code>M31.fits</code> and the star catalog files directly in <code>catalogs/</code>. Include the blind index there if the image has no usable pointing hint. The <a href="#integrations">CLI catalog setup guide</a> covers the downloads.</p>
+          <CodeExample label="Solve a FITS image and read a sky position in Rust" code={rustSolve} />
+          <p>The scale bounds are in arcseconds per pixel. A camera position and scale from the image header can narrow the search. A SIP order of 3 allows the solver to fit optical distortion when enough stars match. Read <code>image.source</code> to see how it obtained the solution. A result marked <code>HeaderUnchecked</code> comes from the file’s WCS and has no independent star match.</p>
+          <p>In an interactive app, use <code>SolveLimits</code> to set a deadline or cancel work. Use the <a href="https://docs.rs/seiza/latest/seiza/image_solve/">image solver reference</a> for options and return types, or browse <a href="https://docs.rs/seiza/">Seiza’s full Rustdoc</a>.</p>
+        </DocSection>
+
+        <DocSection id="python-api" eyebrow="LOCAL PROCESSING" title="Solve and analyze images in Python">
+          <p>In a Python 3.11 or newer environment, run <code>python -m pip install seiza</code>. The wheel includes the Rust bindings. Use the same <code>M31.fits</code> image and <code>catalogs/</code> directory as in the Rust example.</p>
+          <CodeExample label="Solve the same FITS image in Python" code={pythonSolve} />
+          <p>The result gives you the source of the WCS and the right ascension and declination at the chosen pixel, in degrees. For NumPy data already in memory, use <code>seiza.detect</code> on a two-dimensional luminance array. Pass the detected stars, a catalog, the image dimensions and a pointing hint to <code>seiza.solve</code>.</p>
+          <p>For a night’s data, compare frames before deciding which to stack. Point this example at a folder of H-alpha exposures. It writes a report you can open in a browser.</p>
+          <CodeExample label="Write a quality and integration-depth report" code={`from pathlib import Path
+import seiza
+
+report = seiza.analyze_project([Path("lights")], filter="Ha")
+Path("quality.html").write_text(seiza.analysis_html(report), encoding="utf-8")`} />
+          <p>For batch and live stacking, calibration and color processing, see the <a href="https://github.com/theatrus/seiza/tree/main/seiza-py">Python examples</a> and <a href="/docs/python/seiza.html">generated Python API reference</a>.</p>
+        </DocSection>
+
+        <DocSection id="crates" eyebrow="RUST WORKSPACE" title="Choose a crate for the job">
+          <p>A viewer can read a FITS file with <code>seiza-image-io</code> and apply a display stretch with <code>seiza-stretch</code>. A stacker can add calibration and registration, then pass its linear result to a color pipeline. Follow each crate’s link for its API.</p>
+          <CrateGuide />
+        </DocSection>
+
         <DocSection id="integrations" eyebrow="APPLICATION INTEGRATIONS" title="Use Seiza in apps and scripts">
           <p>Choose a desktop app to work with your images. To use Seiza in your own software, start with the Python bindings or the CLI.</p>
           <h3>Seiza Desktop on macOS</h3>
@@ -145,7 +200,7 @@ export function ApiDocsPage() {
           <h3>PSF Studio</h3>
           <p>Open stacked channels in <a href="https://psf.studio/">PSF Studio</a> to build a picture with live layers. Use a <a href="https://psf.studio/#seiza-models">Seiza model</a> to sharpen stars or reduce noise before you stretch.</p>
           <h3>Python: install the Seiza engine with pip</h3>
-          <p><a href="https://pypi.org/project/seiza/"><code>pip install seiza</code></a> provides typed Python bindings for star detection, WCS fitting, hinted and blind plate solving, satellite prediction, image calibration, and batch or live stacking. Binary ABI3 wheels support every CPython from 3.9 onward on Linux x86_64 and aarch64, macOS universal2, and Windows x64. Solving and other expensive work release the GIL.</p>
+          <p><a href="https://pypi.org/project/seiza/"><code>pip install seiza</code></a> provides typed Python bindings for star detection, WCS fitting, hinted and blind plate solving, satellite prediction, image calibration, and batch or live stacking. Binary ABI3 wheels support CPython 3.11 and newer on Linux x86_64 and aarch64, macOS universal2, and Windows x64. Solving and other expensive work release the GIL.</p>
           <div className="api-note"><strong>The same catalogs and results</strong><span><code>seiza.fetch_catalogs()</code> downloads verified data into the shared cache, while <code>seiza.StarCatalog.open()</code> discovers the same <code>seiza setup</code> directories and environment overrides used by the CLI. Solutions expose pixel/world transforms and FITS WCS header cards, including TAN-SIP distortion. See the <a href="https://github.com/theatrus/seiza/tree/main/seiza-py">seiza-py guide and source</a> for complete examples.</span></div>
           <h3>Install the Seiza CLI and its catalogs</h3>
           <ol className="integration-steps">

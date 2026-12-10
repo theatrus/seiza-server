@@ -51,6 +51,18 @@ jobs:
 
           echo "version=${manifest_version}" >> "${GITHUB_OUTPUT}"
           echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Generate documentation from the published Python wheel
+        run: |
+          python -m pip install --only-binary=:all: 'pdoc==16.0.0' seiza
+          python scripts/python-reference/generate.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-api-reference
+          path: frontend/public/docs/python/seiza.html
+          if-no-files-found: error
   package:
     name: ${{ matrix.target }} release RPM
     needs: preflight
@@ -66,6 +78,10 @@ jobs:
             base: registry.fedoraproject.org/fedora:44
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-api-reference
+          path: frontend/public/docs/python
       - uses: docker/setup-buildx-action@v4
       - name: Build cached RPM builder image
         uses: docker/build-push-action@v7

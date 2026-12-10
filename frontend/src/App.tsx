@@ -528,6 +528,26 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       </div>
     </section>
 
+    <section className="about-card" aria-labelledby="developers">
+      <div>
+        <p className="eyebrow">RUST AND PYTHON</p>
+        <h2 id="developers">Build with Seiza</h2>
+      </div>
+      <div className="about-copy">
+        <p><strong>Rust.</strong> Embed plate solving in a viewer, or use the individual crates to build an imaging pipeline. Read a FITS or XISF frame, measure its stars and match them to a catalog. The resulting WCS converts a click on the image into a position on the sky.</p>
+        <p><strong>Python.</strong> Install the <code>seiza</code> wheel to run the Rust routines locally. Solve a file or detect stars in a NumPy array. Analyze a folder of exposures to see how noise changes as you add frames.</p>
+        <p>The toolkit also calibrates and stacks frames, fits gradients, combines narrowband channels and renders parallax tours. Choose the crates for the steps your application needs.</p>
+        <div className="text-links">
+          <a href="/docs/api#rust-api">Rust example</a>
+          <a href="/docs/api#python-api">Python examples</a>
+          <a href="/docs/api#crates">Browse the crates</a>
+          <a href="https://docs.rs/seiza/">Rustdoc</a>
+          <a href="/docs/python/seiza.html">Python API reference</a>
+          <a href="https://pypi.org/project/seiza/">Seiza on PyPI</a>
+        </div>
+      </div>
+    </section>
+
     <section className="about-card integration-card" aria-labelledby="application-integrations">
       <div>
         <p className="eyebrow">APPLICATION INTEGRATIONS</p>
@@ -535,6 +555,7 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       </div>
       <div className="about-copy">
         <p><strong>PSF Guard</strong> uses Seiza for image grading, plate solving, WCS overlays, and astrometric checks across N.I.N.A. sequences. In N.I.N.A., use the <a href="https://github.com/theatrus/seiza-nina">Seiza plate solver plugin</a>. In Siril, use the Seiza CLI. For Python, run <code>pip install seiza</code>. To install the CLI with Homebrew, run <code>brew install theatrus/seiza/seiza</code>.</p>
+        <p><a href="https://bortle.com/">Bortle.com</a> also uses Seiza in its astrophotography tools. Explore its <a href="https://bortle.com/platesolve">wide-field plate solver</a> or use its planner to choose targets for a night’s observing.</p>
         <div className="text-links">
           <a href="https://github.com/theatrus/psf-guard">PSF Guard <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza/tree/main/seiza-py">Python bindings <span aria-hidden="true">↗</span></a>
@@ -551,6 +572,15 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
       <div className="about-copy">
         <p>Seiza (星座, せいざ) is Japanese for “constellation.” The library and this service were created by <strong><a href="https://theatr.us">Yann Ramin</a></strong> to provide a modern, embeddable plate solver for observatories, imaging tools, and curious skywatchers.</p>
         <p>The project is released under the Apache License 2.0. Use the Rust crate directly, integrate the HTTP API, or run this server on your own infrastructure.</p>
+        <h3 id="contributors">Contributors</h3>
+        <p><a href="https://github.com/theatrus">Yann Ramin (@theatrus)</a> created Seiza. Other contributors helped bring these tools to photographers.</p>
+        <ul>
+          <li><a href="https://github.com/ppicazo">Paul Picazo (@ppicazo)</a> contributed to stacking, photometry and <a href="https://github.com/theatrus/seiza/pull/508">sensor tilt analysis across exposures</a>.</li>
+          <li><a href="https://github.com/huxulm">@huxulm</a> added <a href="https://github.com/theatrus/seiza/pull/165">CLI commands to read and edit FITS headers</a>.</li>
+          <li><a href="https://github.com/sparkcyf">@sparkcyf</a> added <a href="https://github.com/theatrus/seiza/pull/210">smartphone JPEG metadata support for wide-field solving</a>.</li>
+        </ul>
+        <p>Dependabot contributes automated dependency updates.</p>
+        <p>Browse the contributor histories for <a href="https://github.com/theatrus/seiza/graphs/contributors">Seiza core</a>, <a href="https://github.com/theatrus/seiza-server/graphs/contributors">Seiza Server</a>, <a href="https://github.com/theatrus/seiza-mac/graphs/contributors">Mac</a> and <a href="https://github.com/theatrus/seiza-win/graphs/contributors">Windows</a>.</p>
         <div className="text-links">
           <a href="https://crates.io/crates/seiza">seiza on crates.io <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza-server">server on GitHub <span aria-hidden="true">↗</span></a>

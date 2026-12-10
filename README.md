@@ -17,6 +17,22 @@ outbox. A queued request is accepted immediately, then a bounded solver worker
 reads it later. A slow blind solve therefore never ties up the HTTP handler or
 disappears on a process restart.
 
+## Developer references
+
+The [Rustdoc](https://docs.rs/seiza/) covers the Rust solver. The
+[developer guide](https://seiza.fyi/docs/api#crates) describes the workspace crates.
+The [Python reference](https://seiza.fyi/docs/python/seiza.html) shows
+signatures and docstrings from the published [Seiza wheel](https://pypi.org/project/seiza/).
+
+The site includes a copy for local builds. Each server release regenerates the
+reference once and ships the same file in both RPMs. To refresh the local copy,
+run these commands in a Python 3.11 or newer virtual environment:
+
+```sh
+python -m pip install --only-binary=:all: pdoc==16.0.0 seiza
+python scripts/python-reference/generate.py
+```
+
 ## What is implemented
 
 - Native JSON API: resumable TUS uploads (with multipart fallback), job polling,

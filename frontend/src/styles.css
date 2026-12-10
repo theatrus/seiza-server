@@ -530,3 +530,11 @@ footer { display: flex; justify-content: space-between; gap: 1rem; padding-block
   .product-links a { gap: .25rem; padding-inline: .19rem; font-size: .875rem; }
   .product-links img { width: 20px; height: 20px; }
 }
+
+.crate-list { margin: .8rem 0 2rem; }
+.crate-list > div { display: grid; grid-template-columns: minmax(11rem, .4fr) 1fr; gap: .5rem 1rem; padding: .65rem 0; border-bottom: 1px solid #294851; }
+.crate-list dd { margin: 0; color: #b1c5cc; line-height: 1.55; }
+
+@media (width <= 600px) {
+  .crate-list > div { grid-template-columns: 1fr; gap: .25rem; }
+}
