@@ -16,19 +16,21 @@ export function ModelReferencesPage() {
         </div>
         <div className="source-links">
           <a href="https://downloads.seiza.fyi/models/v1/manifest.json">Published model manifest <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/theatrus/seiza/blob/v0.56.0/seiza-cli/README.md#learned-models-experimental">Denoise CLI guide <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/theatrus/seiza/blob/bf45270e46aef9a4ff15c2f6ab3e7d840d734820/seiza-cli/README.md#learned-models-experimental">Denoise CLI guide <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section className="source-card" aria-labelledby="ai-sharpen">
-        <p className="source-role">In development</p>
+        <p className="source-role">Published model · sharpen-v1-s102</p>
         <h2 id="ai-sharpen">AI sharpen</h2>
         <div className="source-copy">
-          <p>Reduce blur with separate controls for stars and other structures. The model runtime measures how the shape of stars varies across the image.</p>
-          <p>Trying the experimental <code>seiza model sharpen</code> command requires a build from the development branch and a local sharpening model bundle.</p>
+          <p>Seiza measures star shapes across the image. Use <code>--stars</code> and <code>--rest</code> to set separate target widths for stars and other detail. A value of 1 keeps the measured width. Smaller values sharpen the image.</p>
+          <p>Install the sharpening model once. Then run it on a linear stack and write the result to a new file.</p>
+          <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits --model sharpen-v1-s102'}</code></pre>
         </div>
         <div className="source-links">
-          <a href="https://github.com/theatrus/seiza/blob/sharpen-runtime/seiza-cli/README.md#learned-models-experimental">Sharpen development guide <span aria-hidden="true">↗</span></a>
+          <a href="https://downloads.seiza.fyi/models/v1/manifest.json">Published model manifest <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/theatrus/seiza/releases/latest">Download the Seiza CLI <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </div>

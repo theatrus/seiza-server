@@ -94,7 +94,7 @@ test('links the data-source acknowledgements from the home hero and about sectio
   await expect(page.getByRole('link', { name: 'Data sources & acknowledgements' })).toHaveAttribute('href', '/data-sources')
 })
 
-test('links published denoising and experimental sharpening from the home page', async ({ page }) => {
+test('shows how to run the published denoise and sharpen models', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'AI denoise and sharpen' }).click()
 
@@ -104,8 +104,10 @@ test('links published denoising and experimental sharpening from the home page',
   await expect(denoise.getByText('Published model · noise-v1-d33')).toBeVisible()
   await expect(denoise.getByRole('link', { name: 'Published model manifest' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/models/v1/manifest.json')
   const sharpen = page.getByRole('region', { name: 'AI sharpen', exact: true })
-  await expect(sharpen.getByText('In development')).toBeVisible()
-  await expect(sharpen.getByRole('link', { name: 'Sharpen development guide' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza/blob/sharpen-runtime/seiza-cli/README.md#learned-models-experimental')
+  await expect(sharpen.getByText('Published model · sharpen-v1-s102')).toBeVisible()
+  await expect(sharpen.locator('pre')).toContainText('seiza model install sharpen-v1-s102')
+  await expect(sharpen.locator('pre')).toContainText('seiza model sharpen stack.fits -o sharp.fits --model sharpen-v1-s102')
+  await expect(sharpen.getByRole('link', { name: 'Download the Seiza CLI' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza/releases/latest')
 })
 
 test('publishes only indexable public pages in the sitemap', async ({ request }) => {

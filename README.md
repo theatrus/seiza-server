@@ -5,8 +5,8 @@ Seiza Server is a queued web service for plate solving. It uses the
 [`seiza-fits`](https://crates.io/crates/seiza-fits), and
 [`seiza-xisf`](https://crates.io/crates/seiza-xisf) Rust
 crates directly—not a CLI subprocess—and includes a TypeScript/React frontend.
-Current versions are Seiza 0.56.0, seiza-fits 0.8.1, seiza-image-io 0.13.1,
-seiza-satellites 0.26.0 and seiza-xisf 0.9.1. The frontend uses `@seiza/astro-overlay` 0.7.0 for
+Current versions are Seiza 0.68.0, seiza-fits 0.14.0, seiza-image-io 0.19.0,
+seiza-satellites 0.27.8 and seiza-xisf 0.15.0. The frontend uses `@seiza/astro-overlay` 0.7.0 for
 risk- and alignment-aware rendering.
 
 The job queue is durable: local deployments use SQLx with SQLite on disk, and
