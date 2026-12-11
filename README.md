@@ -48,11 +48,11 @@ python scripts/python-reference/generate.py
   before source detection.
 - Photos are solved upright: Seiza applies the EXIF Orientation tag once, and
   the WCS, footprint, overlays, previews and satellite-trail pixels all use
-  that frame. The solution's `pixel_coordinates` gives the stored size and the
-  orientation applied.
+  that frame. The solution's `pixel_coordinates` reports the stored size and
+  the applied orientation.
 - A picture bordered by flat bands, such as a phone screenshot of a photo or
   a stack with blank registration edges, keeps its overlays on the picture.
-  The solution's `content_region` gives the picture's rectangle in whole
+  The solution's `content_region` specifies the picture's rectangle in whole
   pixels; catalog objects and constellation figures are placed inside it,
   and the web overlay, its PNG export and the server-drawn `overlay.svg`
   are clipped to it.
@@ -86,7 +86,7 @@ python scripts/python-reference/generate.py
   and in the expanded view pins a position and links to SIMBAD, NED,
   VizieR, Aladin Lite and ESASky searches there. The expanded view zooms
   with the wheel, a trackpad or touch pinch, or its buttons, and pans with
-  a drag, loading the full-resolution image when the preview runs out.
+  a drag, loading the full-resolution image when zoomed past preview resolution.
 - Optional satellite tracks are predicted after a successful solve when the
   job has one shutter-open interval and an observer location. FITS and XISF may
   supply those values automatically; JPEG and other image uploads may supply the same

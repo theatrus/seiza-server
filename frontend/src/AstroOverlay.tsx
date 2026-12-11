@@ -85,7 +85,7 @@ export function OverlayControls({
           title={!enabled
             ? disabledReasons?.[countKey] ?? `${label} data is unavailable for this solution`
             : culled
-              ? `Showing the ${count.toLocaleString()} most prominent of ${total.toLocaleString()} in the field. Add ?include_objects=M31,NGC 457 to the page address to show specific objects.`
+              ? `Showing the ${count.toLocaleString()} most prominent of ${total.toLocaleString()} in the field. Add ?include_objects=M31,NGC 457 to the URL to show specific objects.`
               : undefined}
           onClick={() => onChange({ ...layers, [key]: !layers[key] })}
         >{label}{count == null ? '' : culled ? ` · ${count.toLocaleString()} of ${total.toLocaleString()}` : ` · ${count}`}</button>

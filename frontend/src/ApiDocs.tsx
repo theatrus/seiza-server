@@ -165,7 +165,7 @@ export function ApiDocsPage() {
         <DocSection id="python-api" eyebrow="LOCAL PROCESSING" title="Solve and analyze images in Python">
           <p>In a Python 3.11 or newer environment, run <code>python -m pip install seiza</code>. The wheel includes the Rust bindings. Use the same <code>M31.fits</code> image and <code>catalogs/</code> directory as in the Rust example.</p>
           <CodeExample label="Solve the same FITS image in Python" code={pythonSolve} />
-          <p>The result gives you the source of the WCS and the right ascension and declination at the chosen pixel, in degrees. For NumPy data already in memory, use <code>seiza.detect</code> on a two-dimensional luminance array. Pass the detected stars, a catalog, the image dimensions and a pointing hint to <code>seiza.solve</code>.</p>
+          <p>The result provides the source of the WCS and the right ascension and declination at the chosen pixel, in degrees. For NumPy data already in memory, use <code>seiza.detect</code> on a two-dimensional luminance array. Pass the detected stars, a catalog, the image dimensions and a pointing hint to <code>seiza.solve</code>.</p>
           <p>For a night’s data, compare frames before deciding which to stack. Point this example at a folder of H-alpha exposures. It writes a report you can open in a browser.</p>
           <CodeExample label="Write a quality and integration-depth report" code={`from pathlib import Path
 import seiza
@@ -255,21 +255,21 @@ Path("quality.html").write_text(seiza.analysis_html(report), encoding="utf-8")`}
             <OptionRow name="max_named_stars / named_star_mag_limit" defaultValue="60 / none">IAU-named stars first, then the brightest catalog stars.</OptionRow>
             <OptionRow name="max_transients / transient_mag_limit" defaultValue="60 / none">Fields wider than 10° default to a magnitude 13 limit, since fainter supernovae cannot show.</OptionRow>
             <OptionRow name="max_minor_bodies" defaultValue="100">Brightest asteroids and comets first.</OptionRow>
-            <OptionRow name="constellations" defaultValue="true">Constellation stick figures as pixel polylines with a suggested name position, in the response's <code>constellations</code>. The figure data is CC BY 4.0: show the response's <code>constellation_attribution</code> wherever they are drawn.</OptionRow>
+            <OptionRow name="constellations" defaultValue="true">Constellation stick figures as pixel polylines with a suggested name position, in the response’s <code>constellations</code> field. The figure data is CC BY 4.0: display the response’s <code>constellation_attribution</code> wherever they are drawn.</OptionRow>
             <OptionRow name="include_objects" defaultValue="none">Comma-separated names, designations, or stable IDs (for example <code>M31,NGC 457</code>) always returned when in the field, regardless of limits. The response’s <code>totals</code> field reports each layer’s count before limits are applied.</OptionRow>
             <OptionRow name="objects, grid" defaultValue="true, false">Composite SVG controls; annotation filters above also apply, except <code>constellations</code>: the server-drawn SVG has no constellation layer.</OptionRow>
           </div>
         </DocSection>
 
         <DocSection id="solve-options" eyebrow="SOLVER INPUT" title="Blind by default, hinted when you know the field.">
-          <p>Supply <code>center_ra_deg</code>, <code>center_dec_deg</code>, and <code>scale_arcsec_per_pixel</code> together for a hinted solve. When all three are absent, FITS and XISF uploads use compatible position and scale headers automatically; other images use blind solving. Photos are solved upright, after their EXIF orientation, and the solution's <code>pixel_coordinates</code> records the stored size and the orientation applied. When flat bands border the picture, as in a phone screenshot, <code>content_region</code> gives the picture's <code>x</code>, <code>y</code>, <code>width</code> and <code>height</code> in whole pixels from 0; annotations stay inside it.</p>
+          <p>Supply <code>center_ra_deg</code>, <code>center_dec_deg</code>, and <code>scale_arcsec_per_pixel</code> together for a hinted solve. When all three are absent, FITS and XISF uploads use compatible position and scale headers automatically; other images use blind solving. Photos are solved upright, after their EXIF orientation, and the solution’s <code>pixel_coordinates</code> records the stored size and the orientation applied. When flat bands border the picture, as in a phone screenshot, <code>content_region</code> specifies the picture’s <code>x</code>, <code>y</code>, <code>width</code> and <code>height</code> in whole pixels from 0; annotations stay inside it.</p>
           <div className="option-table">
             <OptionRow name="center_ra_deg / center_dec_deg" defaultValue="unset">ICRS center hint in degrees; RA 0–360 and Dec −90–90.</OptionRow>
             <OptionRow name="radius_deg" defaultValue="2.0">Position-hint search radius.</OptionRow>
             <OptionRow name="scale_arcsec_per_pixel" defaultValue="unset">Pixel-scale hint required with the two center coordinates.</OptionRow>
             <OptionRow name="scale_tolerance" defaultValue="0.2">Fractional hint tolerance from 0.01 through 1.0.</OptionRow>
             <OptionRow name="min_scale_arcsec_per_pixel" defaultValue="EXIF or 0.1">Lower blind-solve pixel-scale bound.</OptionRow>
-            <OptionRow name="max_scale_arcsec_per_pixel" defaultValue="EXIF or 20.0">Upper blind-solve pixel-scale bound. A bound you send always holds. A missing one comes from a photo's EXIF 35 mm-equivalent focal length, searched first with a wide retry in case the photo was cropped; without EXIF the range is 0.1–20.</OptionRow>
+            <OptionRow name="max_scale_arcsec_per_pixel" defaultValue="EXIF or 20.0">Upper blind-solve pixel-scale bound. An explicit bound always takes precedence. When omitted, a photo’s EXIF 35 mm-equivalent focal length sets the initial search range, with a wide retry in case the photo was cropped; without EXIF the range is 0.1–20.</OptionRow>
             <OptionRow name="sigma" defaultValue="4.0">Positive source-detection threshold.</OptionRow>
             <OptionRow name="ignore_border" defaultValue="0">Pixels ignored around every image edge.</OptionRow>
             <OptionRow name="max_stars" defaultValue="500">Bright detections retained for matching.</OptionRow>

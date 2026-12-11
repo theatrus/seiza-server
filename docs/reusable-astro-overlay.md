@@ -30,13 +30,12 @@ The consuming application owns:
 - HTTP requests, caching, progress, and error states;
 - buttons, menus, control placement, and preference persistence;
 - image zoom/pan layout and the transformed container containing the image and SVG;
-- the catalog-to-layer resolver when its groups differ from the defaults; and
+- the catalog-to-layer resolver when its groups differ from the defaults;
 - branding, watermarks, and other PNG decorations; and
-- the credit the constellation figures' CC BY 4.0 licence requires. The
-  annotations response carries it as `constellation_attribution`;
-  seiza-server shows it as text below the image and draws it into exported
-  PNGs beside the watermark, rather than using the package's small in-image
-  credit.
+- the credit the constellation figures' CC BY 4.0 license requires. The
+  annotations response includes it as `constellation_attribution`; Seiza Server
+  displays it as text below the image and draws it into exported PNGs beside
+  the watermark, rather than using the package's small in-image credit.
 
 The split is deliberate. Tenrankai and Seiza Server retain their catalog
 dropdowns and application-specific controls, while PSF Guard can place controls
