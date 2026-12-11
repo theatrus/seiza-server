@@ -195,7 +195,7 @@ function SolveOptionsFields({ defaults }: { defaults?: SolveOptions }) {
     </fieldset>
     <fieldset className="optional-fields">
       <legend>Exposure and observing site <span className="optional-badge">Optional</span></legend>
-      <p><strong>Compatible FITS and XISF timestamps, exposure length, and OBSGEO or site coordinates are used automatically.</strong> Photo EXIF supplies the capture time and GPS site but never the exposure, since a phone may merge several frames. For photos and other images, fill in what is missing, then opt in below the file selector to predict satellite tracks. The time alone also positions comets and asteroids and scopes transient events.</p>
+      <p><strong>Compatible FITS and XISF timestamps, exposure length, and OBSGEO or site coordinates are used automatically.</strong> Photo EXIF supplies the capture time and GPS site but never the exposure, since a phone may merge several frames. For photos and other images, enter any missing fields, then opt in below the file selector to predict satellite tracks. The time alone also positions comets and asteroids and scopes transient events.</p>
       <div className="capture-time-grid">
         <label>Date and time<input name="capture_time" type="text" placeholder={`Optional · ${CAPTURE_TIME_EXAMPLE}`} autoComplete="off" spellCheck={false} value={captureTime} aria-describedby={captureTimeHelpId} onChange={(event) => setCaptureTime(event.target.value)} /></label>
         <label>Time zone<select name="capture_time_zone" value={captureTimeZone} aria-describedby={captureTimeHelpId} onChange={(event) => {
@@ -531,7 +531,7 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
         <h2 id="optional-sky-context">Catalog the field—and predict satellite crossings.</h2>
       </div>
       <div className="about-copy">
-        <p>A completed WCS can add stars, deep-sky objects, transients, comets, asteroids, and satellite tracks. Satellite lookup is optional and off by default. While the image remains on the server, Seiza checks predicted corridors for matching trail pixels. Pixel evidence helps check the geometry but does not prove the candidate satellite identity. Missing sky data or pixel evidence never makes the plate solve fail.</p>
+        <p>A solved WCS lets Seiza overlay stars, deep-sky objects, transients, comets, asteroids, and satellite tracks. Satellite lookup is optional and off by default. While the image remains on the server, Seiza checks predicted corridors for matching trail pixels. Pixel evidence helps check the geometry but does not prove the candidate satellite identity. Missing sky data or pixel evidence never makes the plate solve fail.</p>
         <div className="text-links">
           {solveEnabled && <Link to="/solve">Solve with optional sky context <span aria-hidden="true">→</span></Link>}
           <a href="/docs/api#responses">Read the annotation contract <span aria-hidden="true">→</span></a>
@@ -595,7 +595,7 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
         <div className="text-links">
           <a href="https://crates.io/crates/seiza">seiza on crates.io <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/theatrus/seiza-server">server on GitHub <span aria-hidden="true">↗</span></a>
-          <Link to="/data-sources">Data sources &amp; acknowledgements <span aria-hidden="true">→</span></Link>
+          <Link to="/data-sources">Data sources &amp; acknowledgments <span aria-hidden="true">→</span></Link>
         </div>
       </div>
     </section>
@@ -691,7 +691,7 @@ function SolvePage({
             <button className="button solve-submit-button" disabled={submitting}>{submitting ? `Uploading · ${uploadProgress}%` : <><span>Solve</span><span className="go-arrow" aria-hidden="true">→</span></>}</button>
           </div>
           <div className="upload-notes">
-            <p>Large uploads are resumable, and solving happens in the background. Your result gets an unguessable link; the image and preview are deleted after about a day.</p>
+            <p>Large uploads are resumable, and solving happens in the background. Your result receives an unguessable link; the uploaded image and preview are deleted after about a day.</p>
             <p className="ownership-note">Your image remains yours. Seiza does not claim ownership and stores it only temporarily to provide the solve unless you explicitly allow Seiza to use it for validation afterward.{accountsEnabled && (account
             ? <><br />This solve will be added to your account history.</>
             : <><br />Public solves remain available and use the normal queue. <Link to="/signin">Sign in</Link> first if you want this solve recorded in your account history.</>)}</p>
@@ -704,7 +704,7 @@ function SolvePage({
         </div>
         {submitting && <div className="upload-progress" aria-live="polite">
           <progress max="100" value={uploadProgress} />
-          <span>Uploading resumably · {uploadProgress}%</span>
+          <span>Uploading · {uploadProgress}%</span>
         </div>}
         <SolveOptionsFields />
       </form>
@@ -1140,7 +1140,7 @@ function RetrySolveForm({ job, onRetried }: { job: Job; onRetried: (job: Job) =>
       <div><p className="eyebrow">TRY AGAIN</p><h2>Re-solve the retained image</h2></div>
       <span className="no-upload-badge">No re-upload</span>
     </div>
-    <p className="retry-intro">Add a position or scale hint and place a retained copy of this image back in the queue. The original result stays unchanged and the new solve receives its own private URL. {job.validation_donation ? 'The contributed validation copy remains available as the source image.' : 'The copied image receives a fresh one-day retention window.'}</p>
+    <p className="retry-intro">Add a position or scale hint to queue a retained copy of this image. The original result stays unchanged and the new solve receives its own private URL. {job.validation_donation ? 'The contributed validation copy remains available as the source image.' : 'The copied image receives a fresh one-day retention window.'}</p>
     <form onSubmit={onSubmit}>
       <SolveOptionsFields defaults={job.options} />
       <button className="button" disabled={submitting}>{submitting ? 'Starting re-solve…' : 'Re-solve retained image'}</button>
@@ -1158,9 +1158,9 @@ async function downloadRenderedPng(
 ) {
   const separator = previewUrl.includes('?') ? '&' : '?'
   const response = await fetch(`${previewUrl}${separator}full=true`)
-  if (!response.ok) throw new Error(`full-resolution image request failed (${response.status})`)
+  if (!response.ok) throw new Error(`Full-resolution image request failed (${response.status})`)
   const overlay = frame.querySelector('svg')
-  if (!overlay) throw new Error('the overlay is not ready')
+  if (!overlay) throw new Error('The overlay is not ready.')
   const seizaMark = await loadImage('/seiza-mark.png?watermark=1')
   const png = await renderOverlayPng({
     background: await response.blob(),
@@ -1276,7 +1276,7 @@ function loadImage(url: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image()
     image.onload = () => resolve(image)
-    image.onerror = () => reject(new Error('the browser could not decode a rendered image layer'))
+    image.onerror = () => reject(new Error('The browser could not decode a rendered image layer.'))
     image.src = url
   })
 }
@@ -1512,14 +1512,14 @@ function SignInPage({
     return <main className="narrow-page auth-page"><section className="empty-state"><p className="eyebrow">ACCOUNTS</p><h1>Sign-in is not enabled here.</h1><p className="intro">{solveEnabled ? 'This Seiza deployment currently accepts browser solves without an account.' : publicApiSolves ? 'This Seiza deployment accepts public API solves, but not browser uploads.' : 'This Seiza deployment is not accepting public solve submissions.'}</p>{solveEnabled && <Link to="/solve" className="button">Plate-solve an image</Link>}{publicApiSolves && !solveEnabled && <Link to="/docs/api" className="button">Use the API</Link>}</section></main>
   }
   if (account) {
-    return <main className="narrow-page auth-page"><section className="empty-state"><p className="eyebrow">SIGNED IN</p><h1>You are already aboard.</h1><p className="intro">Signed in as {account.account.email}.</p><Link to="/account" className="button">Open your account</Link></section></main>
+    return <main className="narrow-page auth-page"><section className="empty-state"><p className="eyebrow">SIGNED IN</p><h1>You are already signed in.</h1><p className="intro">Signed in as {account.account.email}.</p><Link to="/account" className="button">Open your account</Link></section></main>
   }
   if (linkToken) {
     return <main className="narrow-page auth-page"><header className="page-heading"><p className="eyebrow">EMAIL VERIFIED</p><h1>Finish signing in.</h1><p className="intro">The link is valid for one sign-in. Continue only if you requested it.</p></header><section className="panel auth-panel"><button className="button" disabled={submitting} onClick={() => void finish({ link_token: linkToken })}>{submitting ? 'Signing in…' : 'Continue sign-in'}</button>{error && <p className="error" role="alert">{error}</p>}</section></main>
   }
 
   return <main className="narrow-page auth-page">
-    <header className="page-heading"><p className="eyebrow">YOUR SEIZA ACCOUNT</p><h1>Sign in to your sky.</h1><p className="intro">Use a passkey when one is already connected to your account, or verify your email to sign in and set one up.</p></header>
+    <header className="page-heading"><p className="eyebrow">YOUR SEIZA ACCOUNT</p><h1>Sign in to Seiza.</h1><p className="intro">Use a passkey when one is already connected to your account, or verify your email to sign in and set one up.</p></header>
     <div className="auth-grid">
       <section className="panel auth-panel passkey-first">
         <p className="eyebrow">RECOMMENDED</p><h2>Use a passkey</h2>
@@ -1683,7 +1683,7 @@ function AccountPage({
 
   if (!accountChecked) return <main className="narrow-page auth-page"><p className="intro">Loading account…</p></main>
   if (!accountsEnabled || !account) {
-    return <main className="narrow-page auth-page"><section className="empty-state"><p className="eyebrow">ACCOUNT</p><h1>Sign in to continue.</h1><p className="intro">Your account keeps browser sessions, passkeys, and API keys under your control.</p><Link to="/signin" className="button">Sign in</Link></section></main>
+    return <main className="narrow-page auth-page"><section className="empty-state"><p className="eyebrow">ACCOUNT</p><h1>Sign in to continue.</h1><p className="intro">Manage your browser sessions, passkeys, API keys, and recent solves from your account.</p><Link to="/signin" className="button">Sign in</Link></section></main>
   }
 
   return <main className="account-page">

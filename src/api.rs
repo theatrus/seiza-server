@@ -629,7 +629,7 @@ impl AppState {
                         // The job and its input are already durable, and SQS may
                         // already deliver this notification. Leave the outbox
                         // pending so recovery can safely publish a duplicate.
-                        tracing::warn!(job_id = %job.id, %error, "external queue publish succeeded but outbox acknowledgement failed; keeping the notification pending");
+                        tracing::warn!(job_id = %job.id, %error, "external queue publish succeeded but outbox acknowledgment failed; keeping the notification pending");
                     }
                 }
                 Err(error) => {
@@ -1025,7 +1025,7 @@ fn solution_page_metadata(
         ),
         (JobStatus::Solving, _) => (
             "Solving an astronomical image · Seiza".into(),
-            "Seiza is plate solving this astronomical image in a background worker.".into(),
+            "Seiza is plate-solving this astronomical image in a background worker.".into(),
         ),
         _ => (
             "Astronomical image queued · Seiza".into(),

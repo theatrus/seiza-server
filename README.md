@@ -48,11 +48,11 @@ python scripts/python-reference/generate.py
   before source detection.
 - Photos are solved upright: Seiza applies the EXIF Orientation tag once, and
   the WCS, footprint, overlays, previews and satellite-trail pixels all use
-  that frame. The solution's `pixel_coordinates` gives the stored size and the
-  orientation applied.
+  that frame. The solution's `pixel_coordinates` reports the stored size and
+  the applied orientation.
 - A picture bordered by flat bands, such as a phone screenshot of a photo or
   a stack with blank registration edges, keeps its overlays on the picture.
-  The solution's `content_region` gives the picture's rectangle in whole
+  The solution's `content_region` specifies the picture's rectangle in whole
   pixels; catalog objects and constellation figures are placed inside it,
   and the web overlay, its PNG export and the server-drawn `overlay.svg`
   are clipped to it.
@@ -65,7 +65,7 @@ python scripts/python-reference/generate.py
   Seiza automatically uses compact detection for 8-bit uploads and its
   optimized hinted and blind solve paths.
 - Per-client token-bucket admission limiting plus a durable weighted-LRU
-  priority queue. An unseen/least-recently served client goes first; higher
+  priority queue. An unseen or least-recently-served client runs first; higher
   future API tiers can use a larger queue weight without changing the
   scheduler. Conditional leasing makes duplicate delivery safe across workers.
 - `public`, legacy `stub-api-key`, and `accounts` authentication modes. Account
@@ -86,7 +86,7 @@ python scripts/python-reference/generate.py
   and in the expanded view pins a position and links to SIMBAD, NED,
   VizieR, Aladin Lite and ESASky searches there. The expanded view zooms
   with the wheel, a trackpad or touch pinch, or its buttons, and pans with
-  a drag, loading the full-resolution image when the preview runs out.
+  a drag, loading the full-resolution image when zoomed past preview resolution.
 - Optional satellite tracks are predicted after a successful solve when the
   job has one shutter-open interval and an observer location. FITS and XISF may
   supply those values automatically; JPEG and other image uploads may supply the same
@@ -121,7 +121,7 @@ Install Seiza CLI 0.8.1 or newer, then get the prebuilt catalogs and maintained
 blind index. The server automatically prefers the deep Gaia G<=17 catalog and
 its matching G<=16 index when both are present. Seiza 0.8.1's prebuilt object
 catalog is memory-mapped, includes the expanded LBN and Cederblad datasets, and
-provides embedded spatial and designation indices. The prebuilt bundle also
+provides embedded spatial and designation indexes. The prebuilt bundle also
 includes `stars-lite-tycho2.ids.bin`; the server turns its proper,
 Bayer/Flamsteed, variable, and double-star designations into a separate,
 magnitude-limited overlay layer.
@@ -205,7 +205,7 @@ locked `seiza` crate version under `versions`.
 
 The web client uploads through the TUS 1.0 endpoint at `/api/v1/uploads` using
 32 MiB chunks, automatic retries, and offset-based resume. In-progress manifests
-and chunks live in the configured local or S3 object store, so an API-process
+and chunks are stored in the configured local or S3 object store, so an API-process
 restart does not discard progress. Once the declared length is complete, the
 server assembles the object, creates exactly one queued solve, and exposes the
 job from `GET /api/v1/uploads/:upload_id/result`. Any standard TUS client can
@@ -242,8 +242,8 @@ the temporary uploaded image expires.
 
 Ordinary uploads remain the user’s property. Seiza does not claim ownership
 and stores the original only temporarily to process and present the solve.
-After either success or failure, the user may explicitly contribute the still-
-retained image to the long-term validation set with an optional comment. The
+After either success or failure, the user may explicitly contribute the
+still-retained image to the long-term validation set with an optional comment. The
 historical `validation-donation` route name remains for API compatibility:
 
 ```bash
@@ -295,10 +295,11 @@ coordinates, so its meridians and parallels reflect field curvature, rotation,
 parity, and RA wraparound. The solution page draws that grid and catalog
 markers as a transparent React SVG over the preview, with independent controls
 for deep-sky objects, named stars, Tycho-sidecar star identifiers, field stars,
-transients, minor bodies, predicted satellite tracks, and historical transients. **Download rendered PNG** fetches the retained image at
-full resolution and composites the currently selected layers into a PNG in the
-browser. The exported image carries a small Seiza logo, “Solved with Seiza,”
-and `seiza.fyi` mark; it does not download an SVG.
+transients, minor bodies, predicted satellite tracks, and historical transients.
+**Download rendered PNG** fetches the retained image at full resolution and
+composites the currently selected layers into a PNG in the browser. The exported
+PNG includes a small Seiza logo, “Solved with Seiza,” and a `seiza.fyi` mark; it
+does not download an SVG.
 
 Minor-body annotations expose `motion_arcsec_per_hour` from Seiza 0.8.1. The
 interactive overlay and composite SVG scale the anti-solar comet tail and the
@@ -316,12 +317,12 @@ The JSON solution includes the full TAN/ICRS WCS (`CTYPE`, `CUNIT`, `CRVAL`,
 zero-indexed internal `CRPIX`, CD matrix, `RADESYS`, and `EQUINOX`). When
 `sip_order` 2–5 is requested and improves the fit, `wcs.sip` stores the order
 and explicit `[p, q, value]` coefficient records for forward `A/B` and inverse
-`AP/BP` polynomials. The solution also includes the four
-ICRS footprint corners, and current projected catalog objects when annotation
-catalogs are configured. Static catalog changes are detected and reprojected
-through the stored WCS without rerunning the solver. The downloadable `.wcs`
-converts `CRPIX` to FITS' one-indexed convention and emits the full SIP keyword
-set for distorted solutions.
+`AP/BP` polynomials. The solution also includes the four ICRS footprint corners
+and current projected catalog objects when annotation catalogs are configured.
+Static catalog changes are detected and reprojected through the stored WCS
+without rerunning the solver. The downloadable `.wcs` converts `CRPIX` to the
+FITS one-indexed convention and emits the full SIP keyword set for distorted
+solutions.
 
 The native catalog API can query the configured deep-sky catalog without
 submitting an image. Cone queries support kind, magnitude, angular-size,
@@ -344,7 +345,7 @@ in-memory scan.
 
 Compatible FITS and XISF exposure metadata is captured automatically. `DATE-BEG` and
 `DATE-END` are preferred; `DATE-AVG`, `DATE-OBS`, or a lone `DATE-END` are
-normalized to shutter-open time when `XPOSURE`, `EXPTIME`, or `EXPOSURE` gives
+normalized to shutter-open time when `XPOSURE`, `EXPTIME`, or `EXPOSURE` provides
 one exposure duration. Standard `OBSGEO-X/Y/Z`, `OBSGEO-B/L/H`, and common
 `SITELAT`/`SITELONG` site coordinates enable topocentric satellite tracks.
 When explicit solve hints are
@@ -489,7 +490,7 @@ are currently supported:
 | `SEIZA_SQS_PRIORITY_WEIGHT` | `2` | Priority jobs per normal job while both SQS queues are backlogged (`2`–`100`); also becomes the configured priority client's durable queue weight |
 | `SEIZA_PRIORITY_API_KEYS` | unset | Comma-separated, server-controlled API keys whose submitted jobs use the priority queue; values are redacted from `Config` debug output |
 
-Site head HTML can hold analytics scripts, ownership-verification tags, or
+Site head HTML can include analytics scripts, ownership-verification tags, or
 other deployment-specific markup. The server inserts it into normal routes,
 solution pages, and the rendered 404 document, but not static assets. The
 markup is trusted and is not sanitized; do not let untrusted users control
@@ -528,7 +529,7 @@ are moved to durable identity-store TTL records, and retain provider
 bounce/complaint suppression plus an edge rate limit as independent controls.
 
 Catalog paths are resolved by `seiza::data_paths`. Each explicit per-catalog
-variable may name either a file or a directory and fails startup when it does
+variable may specify either a file or a directory and fails startup when it does
 not resolve. Without an explicit path, the server checks `SEIZA_CATALOG_DIR`,
 files beside the executable, and the platform data directories used by
 `seiza setup`. Missing automatically discovered annotation catalogs remain
@@ -627,7 +628,7 @@ lease. It deletes the message only after completion is accepted or the job is
 already terminal. Duplicate messages, long solves, and worker crashes are safe
 by design. The AWS SDK uses the standard credential provider chain, so ECS task
 roles work without application secrets.
-Put `SEIZA_STAR_DATA`, `SEIZA_BLIND_INDEX`, and optional annotation catalogs on
+Place `SEIZA_STAR_DATA`, `SEIZA_BLIND_INDEX`, and optional annotation catalogs on
 a read-only EFS mount or bake/version them into a dedicated server image.
 Workers need the star catalog and blind index; annotation catalogs are loaded
 by the API server. The server sweeps expired
@@ -676,8 +677,8 @@ cargo run --release --features aws -- migrate-store \
 ```
 
 Remove `--dry-run` to perform the migration. The destination must be empty by
-default, and the command re-reads it after the copy and requires an exact
-logical match before reporting success. If a DynamoDB write was interrupted,
+default, and the command rereads the destination after copying and requires an
+exact logical match before reporting success. If a DynamoDB write was interrupted,
 rerun with `--resume`; every existing destination record must be an exact
 subset of the current source snapshot or the command refuses to write.
 The reader also fails closed on unknown SQL columns or DynamoDB attributes so

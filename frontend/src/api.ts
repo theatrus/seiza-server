@@ -399,7 +399,7 @@ export async function signInWithPasskey(): Promise<void> {
     // server's discoverable challenge is also compatible with conditional UI.
     mediation: 'optional',
   })
-  if (!(credential instanceof PublicKeyCredential)) throw new Error('Passkey sign-in was cancelled')
+  if (!(credential instanceof PublicKeyCredential)) throw new Error('Passkey sign-in was canceled.')
   await expectJson(await sessionFetch('/api/v1/auth/passkeys/authentication/complete', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -415,7 +415,7 @@ export async function registerPasskey(label: string): Promise<PasskeySummary> {
   const credential = await navigator.credentials.create({
     publicKey: registrationOptions(started.options.publicKey),
   })
-  if (!(credential instanceof PublicKeyCredential)) throw new Error('Passkey setup was cancelled')
+  if (!(credential instanceof PublicKeyCredential)) throw new Error('Passkey setup was canceled.')
   const result = await expectJson<{ passkey: PasskeySummary }>(await sessionFetch('/api/v1/account/passkeys/registration/complete', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -627,7 +627,7 @@ interface WebAuthnStart {
 
 function ensureWebAuthn() {
   if (!window.isSecureContext || !('PublicKeyCredential' in window) || !navigator.credentials) {
-    throw new Error('Passkeys require a supported browser on a secure connection')
+    throw new Error('Passkeys require a supported browser on a secure connection.')
   }
 }
 

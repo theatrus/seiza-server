@@ -38,10 +38,10 @@ const vizierCatalogs: Array<SourceLink & { contribution: string }> = [
 export function DataSourcesPage() {
   return <main className="sources-page">
     <header className="sources-hero">
-      <p className="eyebrow">DATA SOURCES &amp; ACKNOWLEDGEMENTS</p>
+      <p className="eyebrow">DATA SOURCES &amp; ACKNOWLEDGMENTS</p>
       <h1>Built on generations of sky surveys.</h1>
-      <p className="intro">Seiza can solve and label the sky because astronomers, survey teams, catalogue curators, observatories, and public archives have made meticulous data available. We are deeply grateful to everyone who created, maintains, and serves these resources.</p>
-      <p className="source-license-note"><strong>Code and data are different.</strong> Seiza’s Apache-2.0 license covers Seiza software, not third-party catalogue data. Each upstream dataset retains its own terms, credit, and scientific citation requirements; this page is an acknowledgement, not a replacement for them.</p>
+      <p className="intro">Seiza can solve and label the sky because astronomers, survey teams, catalog curators, observatories, and public archives have made meticulous data available. We are deeply grateful to everyone who created, maintains, and serves these resources.</p>
+      <p className="source-license-note"><strong>Code and data are different.</strong> Seiza’s Apache-2.0 license covers Seiza software, not third-party catalog data. Each upstream dataset retains its own terms, credit, and scientific citation requirements; this page is an acknowledgment, not a replacement for them.</p>
     </header>
 
     <section className="source-section" aria-labelledby="solving-sources">
@@ -52,25 +52,25 @@ export function DataSourcesPage() {
       <div className="source-grid two-up">
         <SourceCard
           title="Gaia Data Release 3"
-          role="Primary deep solver catalogue"
+          role="Primary deep solver catalog"
           links={[
             { label: 'Gaia DR3 archive', href: 'https://gea.esac.esa.int/archive/' },
             { label: 'Who produced Gaia DR3', href: 'https://www.cosmos.esa.int/web/gaia/who-produced-the-dr3-data' },
             { label: 'Gaia DR3 citation', href: 'https://ui.adsabs.harvard.edu/abs/2023A%26A...674A...1G/abstract' },
           ]}
         >
-          <p>ESA’s Gaia mission and the Gaia Data Processing and Analysis Consortium provide the astrometry and G-band photometry behind Seiza’s G≤15 and G≤17 star catalogues and the maintained G≤16 blind-pattern index.</p>
-          <p className="formal-credit">Credit: ESA/Gaia/DPAC. Catalogue citation: Gaia Collaboration, Vallenari et al. (2023).</p>
+          <p>ESA’s Gaia mission and the Gaia Data Processing and Analysis Consortium provide the astrometry and G-band photometry behind Seiza’s G≤15 and G≤17 star catalogs and the maintained G≤16 blind-pattern index.</p>
+          <p className="formal-credit">Credit: ESA/Gaia/DPAC. Catalog citation: Gaia Collaboration, Vallenari et al. (2023).</p>
         </SourceCard>
         <SourceCard
           title="Tycho-2"
-          role="Lightweight solver and identifier catalogue"
+          role="Lightweight solver and identifier catalog"
           links={[
             { label: 'Tycho-2 · CDS I/259', href: 'https://cdsarc.cds.unistra.fr/viz-bin/cat/I/259' },
             { label: 'Tycho-2 paper', href: 'https://ui.adsabs.harvard.edu/abs/2000A%26A...355L..27H/abstract' },
           ]}
         >
-          <p>The Tycho-2 Catalogue of the 2.5 Million Brightest Stars (Høg et al., 2000) supplies Seiza’s compact solver catalogue, TYC identifiers, and catalogue-provided Hipparcos cross-identifications.</p>
+          <p>The Tycho-2 Catalogue of the 2.5 Million Brightest Stars (Høg et al., 2000) supplies Seiza’s compact solver catalog, TYC identifiers, and catalog-provided Hipparcos cross-identifications.</p>
         </SourceCard>
       </div>
     </section>
@@ -80,7 +80,7 @@ export function DataSourcesPage() {
         <p className="eyebrow">STELLAR IDENTIFIERS</p>
         <h2 id="stellar-identifiers">Names and designations for the stars.</h2>
       </div>
-      <p className="source-section-intro">The optional offline identifier layer combines Tycho-2 with these maintained catalogues. Together they let Seiza resolve TYC, HIP, HR, HD, SAO, FK5, Bayer/Flamsteed, variable-star, double-star, and IAU proper names without a network lookup.</p>
+      <p className="source-section-intro">The optional offline identifier layer combines Tycho-2 with these maintained catalogs. Together they let Seiza resolve TYC, HIP, HR, HD, SAO, FK5, Bayer/Flamsteed, variable-star, double-star, and IAU proper names without a network lookup.</p>
       <div className="source-list">
         <a href="https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50"><strong>Bright Star Catalogue · V/50</strong><span>Hoffleit &amp; Warren (1991) — HR/HD/SAO/FK5 identifiers, Bayer and Flamsteed designations, and bright-star metadata</span></a>
         <a href="https://cdsarc.cds.unistra.fr/viz-bin/cat/B/gcvs"><strong>General Catalogue of Variable Stars · B/gcvs</strong><span>Samus et al. — variable-star designations, types, magnitudes, and periods</span></a>
@@ -118,17 +118,17 @@ export function DataSourcesPage() {
         </SourceCard>
         <SourceCard
           title="VizieR and CDS"
-          role="Catalogue access and preservation"
+          role="Catalog access and preservation"
           links={[
             { label: 'VizieR', href: 'https://vizier.cds.unistra.fr/' },
             { label: 'CDS', href: 'https://cds.unistra.fr/' },
           ]}
         >
-          <p>CDS in Strasbourg preserves and serves the published catalogues below through VizieR. Seiza’s builders retrieve selected columns while retaining the source catalogue identifier with every record.</p>
+          <p>CDS in Strasbourg preserves and serves the published catalogs below through VizieR. Seiza’s builders retrieve selected columns while retaining the source catalog identifier with every record.</p>
           <p className="formal-credit">This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France.</p>
         </SourceCard>
       </div>
-      <div className="catalog-table" aria-label="VizieR catalogues used by Seiza">
+      <div className="catalog-table" aria-label="VizieR catalogs used by Seiza">
         {vizierCatalogs.map((catalog) => <a key={catalog.href} href={catalog.href}>
           <strong>{catalog.label}</strong>
           <span>{catalog.contribution}</span>
@@ -137,8 +137,8 @@ export function DataSourcesPage() {
       </div>
       <div className="source-curation-note">
         <div>
-          <h3>Seiza catalogue curation</h3>
-          <p>Explicit identity links, outline associations, preferred geometry, and reviewed corrections live in a public, versioned curation repository. Curation never erases the original source records.</p>
+          <h3>Seiza catalog curation</h3>
+          <p>Explicit identity links, outline associations, preferred geometry, and reviewed corrections are maintained in a public, versioned curation repository. Curation never erases the original source records.</p>
         </div>
         <a href="https://github.com/theatrus/seiza-catalog-curation">View the curation source <span aria-hidden="true">↗</span></a>
       </div>
@@ -175,7 +175,7 @@ export function DataSourcesPage() {
             { label: 'SBDB Query API', href: 'https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html' },
           ]}
         >
-          <p>NASA/JPL’s SBDB supplements comet records with historical apparition and orbital data used by Seiza’s minor-body catalogue builder.</p>
+          <p>NASA/JPL’s SBDB supplements comet records with historical apparition and orbital data used by Seiza’s minor-body catalog builder.</p>
         </SourceCard>
         <SourceCard
           title="CelesTrak"
@@ -203,17 +203,17 @@ export function DataSourcesPage() {
     <section className="source-provenance" aria-labelledby="reproducible-provenance">
       <div>
         <p className="eyebrow">REPRODUCIBLE PROVENANCE</p>
-        <h2 id="reproducible-provenance">Every published bundle carries its receipts.</h2>
+        <h2 id="reproducible-provenance">Every published bundle records its sources.</h2>
       </div>
       <div>
-        <p>Seiza’s v4 object catalogue records source URLs, raw-file hashes, the curation revision, and build policy. The server’s object-details API exposes source-qualified records and catalogue provenance so users can trace a label back to its origin.</p>
+        <p>Seiza’s v4 object catalog records source URLs, raw-file hashes, the curation revision, and build policy. The server’s object-details API exposes source-qualified records and catalog provenance so users can trace a label back to its origin.</p>
         <div className="source-links">
           <a href="https://downloads.seiza.fyi/data/v4/manifest.json">Current data manifest <span aria-hidden="true">↗</span></a>
-          <a href="/docs/api#catalog-api">Catalogue API documentation <span aria-hidden="true">→</span></a>
+          <a href="/docs/api#catalog-api">Catalog API documentation <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
 
-    <p className="source-thanks">To the observers who gathered the photons, the teams who reduced them, the authors who assembled catalogues, and the institutions that keep them public: thank you. Seiza could not exist without your work.</p>
+    <p className="source-thanks">To the observers who gathered the photons, the teams who reduced them, the authors who assembled catalogs, and the institutions that keep them public: thank you. Seiza could not exist without your work.</p>
   </main>
 }
