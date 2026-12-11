@@ -104,10 +104,10 @@ sudo chmod -R g+rX /srv/seiza/catalog
 
 The hosted prebuilt set supplies the star, blind-index, stellar-identifier,
 deep-sky/named-star, transient, and minor-body catalogs. The v4 object files are
-memory-mapped and contain their spatial and
-name indices; downloading in place is safe because the CLI verifies a temporary
-file and atomically renames it into place. The server notices that replacement
-and reloads it without a restart. Refreshing the prebuilt bundle also updates
+memory-mapped and contain their spatial and name indexes; downloading in place
+is safe because the CLI verifies a temporary file and atomically renames it into
+place. The server detects that replacement and reloads the catalog without a
+restart. Refreshing the prebuilt bundle also updates
 the changing-sky catalogs from their published builds. The default configuration
 uses a SQLite database and local uploaded-object storage
 under `/var/lib/seiza-server/`; systemd creates and owns that state directory
@@ -170,7 +170,7 @@ release can be rebuilt and audited later.
 The Cargo manifest is the version source of truth for the server's git tag,
 GitHub release, and RPMs. After merging a version bump to `main`, dispatch the
 `Release` workflow with that exact version (without a `v` prefix). It rebuilds
-and clean-installs both x86_64 RPM targets, creates the matching `v<version>`
+and clean-installs both `x86_64` RPM targets, creates the matching `v<version>`
 tag and GitHub release, and attaches all binary, debuginfo, and source RPMs.
 
 `seiza-server` is an application and is intentionally marked `publish = false`;

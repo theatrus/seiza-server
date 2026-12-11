@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 The request path stops at enqueue. It does not invoke Seiza, build blind
-indices, or hold the upload socket while detecting stars. That split is the
+indexes, or hold the upload socket while detecting stars. That split is the
 core behavior for a shared service: a client always receives an opaque public
 solve ID quickly, and workers are the only place expensive CPU/memory work can
 occur.
@@ -65,7 +65,7 @@ Admission is separate and uses a token bucket per client/IP. It returns HTTP
 | Original image | `SEIZA_DATA_DIR/objects` | S3 | Server sweep plus lifecycle defense-in-depth |
 | Contributed validation image | protected object namespace | S3 prefix outside temporary lifecycle | explicit image grant plus durable contribution metadata |
 | In-progress upload | object-store manifest + chunks | S3 manifest + chunks | Shared object store; resumable across API restarts |
-| Catalog | local readonly path | EFS or immutable image layer | Versioned catalog release |
+| Catalog | local read-only path | EFS or immutable image layer | Versioned catalog release |
 | Job record | SQLx SQLite file | DynamoDB or SQLx PostgreSQL | DynamoDB or SQLx PostgreSQL |
 | Scheduler | SQLx transaction | job store + SQS notification outbox | durable job store plus queue outbox |
 | Worker | Tokio tasks or HTTP worker | ECS/EC2 HTTP or direct SQS worker | dedicated worker service |
@@ -187,7 +187,7 @@ requests project only the matching bins through the WCS, while
 `/api/v1/catalog/stars/search` retains exact TYC/HIP and indexed textual lookup.
 
 Seiza 0.8.1 object catalogs are read-only memory maps with embedded spatial and
-designation indices. Overlay projection and `/api/v1/catalog/objects` cone
+designation indexes. Overlay projection and `/api/v1/catalog/objects` cone
 queries therefore materialize only matching records, while
 `/api/v1/catalog/objects/search` uses the exact/prefix name index. Legacy v1
 catalogs remain compatible but are decoded eagerly and do not carry stable IDs,

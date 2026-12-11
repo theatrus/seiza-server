@@ -107,11 +107,11 @@ test('advertises optional satellite lookup with separate pixel evidence', async 
   await expect(page.getByRole('link', { name: 'Read the annotation contract' })).toHaveAttribute('href', '/docs/api#responses')
 })
 
-test('links the data-source acknowledgements from the home hero and about section', async ({ page }) => {
+test('links the data-source acknowledgments from the home hero and about section', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByRole('link', { name: 'See our data sources' })).toHaveAttribute('href', '/data-sources')
-  await expect(page.getByRole('link', { name: 'Data sources & acknowledgements' })).toHaveAttribute('href', '/data-sources')
+  await expect(page.getByRole('link', { name: 'Data sources & acknowledgments' })).toHaveAttribute('href', '/data-sources')
 })
 
 test('shows how to run the published denoise and sharpen models', async ({ page }) => {
@@ -143,7 +143,7 @@ test('publishes only indexable public pages in the sitemap', async ({ request })
   expect(sitemap).not.toContain('/solutions/')
 })
 
-test('credits the upstream catalogues and links their primary sources', async ({ page }) => {
+test('credits the upstream catalogs and links their primary sources', async ({ page }) => {
   await page.goto('/solve')
   await page.locator('footer').getByRole('link', { name: 'Data sources' }).click()
 
@@ -160,7 +160,7 @@ test('credits the upstream catalogues and links their primary sources', async ({
   await expect(page.getByRole('link', { name: /Small-body orbits/ })).toHaveAttribute('href', 'https://ssd.jpl.nasa.gov/sb/orbits.html')
   await expect(page.getByRole('link', { name: 'IAU SatChecker' })).toHaveAttribute('href', 'https://satchecker.cps.iau.org/')
   await expect(page.getByRole('link', { name: 'Seiza rolling mirror' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/satellites/v1/manifest.json')
-  await expect(page.getByText(/Seiza’s Apache-2.0 license covers Seiza software, not third-party catalogue data/)).toBeVisible()
+  await expect(page.getByText(/Seiza’s Apache-2.0 license covers Seiza software, not third-party catalog data/)).toBeVisible()
 })
 
 test('keeps the data-source credits readable on a narrow screen', async ({ page }) => {

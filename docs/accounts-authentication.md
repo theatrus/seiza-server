@@ -61,7 +61,7 @@ Before this implementation, the server only had `public` and `stub-api-key`
 modes. Stub mode still checks only that a nonempty value exists and
 `SEIZA_PRIORITY_API_KEYS` remains an operator-owned comma-separated allowlist.
 In `accounts` mode, `/api/login` validates a scoped account key when one is
-supplied and returns a persisted, expiring Astrometry session. Without a key it
+supplied and returns a persisted, expiring Astrometry session. Without a key, it
 returns a public compatibility session whose submissions use the normal queue.
 
 Jobs persist an `owner` string and queue weight. Account submissions use
@@ -127,7 +127,7 @@ process-wide circuit breaker admits at most 100 messages per hour and 1,000 per
 24 hours. All applicable budgets are charged atomically only after every check
 passes.
 
-These controls are currently **in process and not durable**. Restarting the
+These controls are currently **in-process and not durable**. Restarting the
 server clears them, and multiple API replicas do not share their counters, so
 the process-wide limits are not deployment-wide in a horizontally scaled
 service. Before scaling the API or treating these limits as the sole abuse
@@ -447,9 +447,9 @@ weight, and authentication time. Authentication order is:
 The internal worker routes retain their separate `SEIZA_WORKER_TOKEN` contract;
 they must never accept account API keys. In `accounts` mode, `/api/login`
 validates a supplied account API key and creates a persisted
-`kind=astrometry` session that records the minting key's ID. Existing
+`kind=astrometry` session that records the issuing API key's ID. Existing
 Astrometry clients then continue sending that opaque session in
-`request-json`. Every account Astrometry request re-validates the minting key,
+`request-json`. Every account Astrometry request revalidates the issuing API key,
 so revoking an API key immediately invalidates all sessions created from it
 (the sessions are also marked revoked for the account UI), and the key's queue
 weight applies live. Because Astrometry clients commonly log in once per job,
@@ -545,7 +545,7 @@ Do not support plaintext or opportunistic downgrade. `lettre` provides an
 async authenticated SMTP relay and encrypted transports; see its
 [SMTP transport documentation](https://docs.rs/lettre/latest/lettre/transport/smtp/index.html).
 Amazon SES SMTP is also compatible, but its SMTP credentials are region-specific
-and distinct from normal AWS access keys, as described by
+and distinct from normal AWS access keys, as described in
 [AWS's SMTP credential documentation](https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html).
 
 SMTP OAuth, direct-to-MX delivery, inbound email, and provider-specific template
@@ -587,7 +587,7 @@ require an account credential when the distinction must be security-enforced.
 SES uses the standard AWS region and credential configuration. The SES and
 SMTP settings are mutually exclusive. Debug output redacts every
 secret and credential. ECS/Kubernetes deployments should mount secret files or
-use a secrets-injection mechanism rather than place credentials directly in a
+use a secrets-injection mechanism rather than placing credentials directly in a
 checked-in environment file.
 
 ## Frontend
@@ -597,18 +597,18 @@ The React app provides `/signin` and `/account` routes and loads
 cookie. A separate session-bound, readable same-site cookie supplies the CSRF
 header after a reload; neither value is written to local storage.
 
-The sign-in page presents:
+The sign-in page shows:
 
 1. `Use a passkey` as the primary action when WebAuthn is available;
 2. an email field labeled as sign-in and account creation;
 3. a code-entry state after email submission; and
 4. a resend timer with generic delivery wording.
 
-The first verified sign-in routes to passkey setup. Explain that the passkey is
-the preferred fast sign-in and the verified email remains recovery. The account
-page manages passkeys, API keys, and sessions. API-key creation requires a name,
-shows the secret once, and asks the user to acknowledge that it has been saved
-before dismissing it.
+The first verified sign-in routes to passkey setup. The prompt explains that a
+passkey is the preferred fast sign-in method and that verified email remains the
+recovery path. The account page manages passkeys, API keys, and sessions.
+API-key creation requires a name, shows the secret once, and asks the user to
+confirm that they have saved it before dismissing it.
 
 TUS requests are same-origin and automatically carry the browser cookie. The
 API client must attach the CSRF header to mutating cookie-authenticated JSON
@@ -638,9 +638,9 @@ cookies.
 - Record security audit events for email verification, passkey/key creation and
   revocation, session revocation, account disablement, rate limiting, suspicious
   WebAuthn counters, and provider failures. Do not record secrets.
-- Add retention: consumed/expired challenges 24 hours, revoked sessions 30
-  days, revoked key/passkey metadata according to the audit policy, accounts
-  until explicit deletion policy exists.
+- Retention policy: consumed/expired challenges 24 hours, revoked sessions 30
+  days, revoked key/passkey metadata according to the audit policy, and accounts
+  until an explicit deletion policy exists.
 
 ## Delivery phases
 
@@ -715,8 +715,8 @@ The feature is ready to enable only when all of these hold:
 - browser cookies are secure/HttpOnly/SameSite, CSRF is enforced, and accounts
   mode rejects wildcard credentialed CORS;
 - `/api/login` rejects unknown supplied keys in accounts mode, returns a
-  persisted Astrometry session for a valid key, and returns a public normal-
-  queue session when no key is supplied;
+  persisted Astrometry session for a valid key, and returns a public
+  normal-queue session when no key is supplied;
 - public and stub modes retain their existing compatibility;
 - signed-in jobs appear in newest-first account history without a table scan,
   while anonymous jobs are not attached to a later sign-in;

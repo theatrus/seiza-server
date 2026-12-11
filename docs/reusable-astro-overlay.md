@@ -1,10 +1,10 @@
 # Reusable astrometry overlay package
 
 The SVG overlay and browser PNG export are shared application infrastructure,
-not seiza-server page components. Their canonical home is the dedicated
+not Seiza Server page components. Their canonical home is the dedicated
 [`theatrus/seiza-overlay`](https://github.com/theatrus/seiza-overlay)
 repository, which publishes `@seiza/astro-overlay` under Apache-2.0.
-Seiza-server consumes the exact published
+Seiza Server uses the exact published
 `@seiza/astro-overlay@0.6.0` package from npm rather than carrying a vendored
 copy.
 
@@ -16,7 +16,7 @@ The package owns:
 - default semantic layers and object counting;
 - prominence-based label-density selection from Tenrankai;
 - TAN pixel/world transforms and unclipped RA/Dec grid geometry from
-  seiza-server;
+  Seiza Server;
 - deep-sky, stellar, transient, comet, asteroid, field-star, and center marker
   SVG geometry;
 - apparent-speed-scaled comet tails and asteroid motion vectors;
@@ -29,7 +29,7 @@ The consuming application owns:
 
 - HTTP requests, caching, progress, and error states;
 - buttons, menus, control placement, and preference persistence;
-- image zoom/pan layout and the transformed container holding image plus SVG;
+- image zoom/pan layout and the transformed container containing the image and SVG;
 - the catalog-to-layer resolver when its groups differ from the defaults; and
 - branding, watermarks, and other PNG decorations; and
 - the credit the constellation figures' CC BY 4.0 licence requires. The
@@ -38,7 +38,7 @@ The consuming application owns:
   PNGs beside the watermark, rather than using the package's small in-image
   credit.
 
-The split is deliberate. Tenrankai and seiza-server retain their catalog
+The split is deliberate. Tenrankai and Seiza Server retain their catalog
 dropdowns and application-specific controls, while PSF Guard can place controls
 in its image-detail toolbar without forking the rendering code.
 
@@ -70,7 +70,7 @@ the consumer enables it.
 
 ## Application adapters
 
-Seiza-server speaks the package's canonical `image_width`, `image_height`,
+Seiza Server uses the package's canonical `image_width`, `image_height`,
 `wcs`, and `objects` response. Its adapter supplies application-owned controls,
 the suggested deep-sky catalog palette and grouping, three-hour moving-body
 vectors, and the Seiza PNG attribution plaque.
@@ -88,7 +88,7 @@ application `layerForObject` callback; its controls remain unchanged.
 
 The standalone repository owns CI, Dependabot, and a guarded manual release
 workflow. Version 0.4.0 is published with npm provenance and is consumed by
-seiza-server from the registry. PSF Guard consumes the package on its own
+Seiza Server from the registry. PSF Guard consumes the package on its own
 release cadence; Tenrankai can adopt it independently without coupling
 application release cycles.
 
