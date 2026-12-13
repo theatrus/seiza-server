@@ -150,6 +150,7 @@ test('credits the upstream catalogs and links their primary sources', async ({ p
   await expect(page).toHaveURL('/data-sources')
   await expect(page.getByRole('heading', { name: 'Built on generations of sky surveys.' })).toBeVisible()
   await expect(page.getByText('Credit: ESA/Gaia/DPAC.')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Gaia DR4 documentation/ })).toHaveAttribute('href', 'https://gea.esac.esa.int/archive/documentation/GDR4/')
   await expect(page.getByRole('link', { name: /Tycho-2 · CDS I\/259/ })).toHaveAttribute('href', 'https://cdsarc.cds.unistra.fr/viz-bin/cat/I/259')
   await expect(page.getByRole('link', { name: /OpenNGC project/ })).toHaveAttribute('href', 'https://github.com/mattiaverga/OpenNGC')
   await expect(page.getByRole('link', { name: /General Catalogue of Variable Stars/ })).toBeVisible()

@@ -27,10 +27,20 @@ The package combines everything needed to run the service:
 The Seiza star and optional object catalogs are not packaged. They are larger
 and change on a different cadence than the server; install them on durable
 storage such as `/srv/seiza/catalog/` and make them readable by the systemd
-service. Seiza 0.8.1's shared library resolver reads the packaged
-`SEIZA_CATALOG_DIR`, prefers `stars-deep-gaia17.bin`, and
-discovers its matching `blind-gaia16.idx`, with `stars-gaia.bin` and the lite
-catalog as fallbacks. It also discovers `objects.bin`,
+service. Fill the directory from the Gaia DR4 G<=17 bundle with Seiza CLI 0.70
+or newer:
+
+```bash
+seiza download-data prebuilt --gaia-release dr4-g17 --output /srv/seiza/catalog \
+  --file stars-gaia.bin --file blind-gaia17.idx --file objects.bin \
+  --file stars-lite-tycho2.ids.bin --file transients.bin --file minor-bodies.bin
+```
+
+Seiza's resolver reads the packaged `SEIZA_CATALOG_DIR` and takes the deepest
+star catalog there, then the blind index beside it: for this bundle
+`stars-gaia.bin`, DR4 to G<=17, and `blind-gaia17.idx`, DR4 patterns to G<=16.
+A DR3 `stars-deep-gaia17.bin` in the same directory would be preferred, so keep
+the DR3 bundle elsewhere. It also discovers `objects.bin`,
 `stars-lite-tycho2.ids.bin`, `transients.bin`, and `minor-bodies.bin` there
 automatically; explicit per-catalog variables override discovery and fail
 startup when they do not resolve to the requested catalog.
