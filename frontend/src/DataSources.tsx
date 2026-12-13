@@ -51,16 +51,16 @@ export function DataSourcesPage() {
       </div>
       <div className="source-grid two-up">
         <SourceCard
-          title="Gaia Data Release 3"
+          title="Gaia Data Release 4"
           role="Primary deep solver catalog"
           links={[
-            { label: 'Gaia DR3 archive', href: 'https://gea.esac.esa.int/archive/' },
-            { label: 'Who produced Gaia DR3', href: 'https://www.cosmos.esa.int/web/gaia/who-produced-the-dr3-data' },
-            { label: 'Gaia DR3 citation', href: 'https://ui.adsabs.harvard.edu/abs/2023A%26A...674A...1G/abstract' },
+            { label: 'Gaia archive', href: 'https://gea.esac.esa.int/archive/' },
+            { label: 'Gaia DR4 documentation', href: 'https://gea.esac.esa.int/archive/documentation/GDR4/' },
+            { label: 'Gaia data license', href: 'https://www.cosmos.esa.int/web/gaia-users/license' },
           ]}
         >
-          <p>ESA’s Gaia mission and the Gaia Data Processing and Analysis Consortium provide the astrometry and G-band photometry behind Seiza’s G≤15 and G≤17 star catalogs and the maintained G≤16 blind-pattern index.</p>
-          <p className="formal-credit">Credit: ESA/Gaia/DPAC. Catalog citation: Gaia Collaboration, Vallenari et al. (2023).</p>
+          <p>ESA’s Gaia mission and the Gaia Data Processing and Analysis Consortium provide the astrometry, proper motions and G-band photometry behind Seiza’s G≤17 star catalog and its G≤16 blind-pattern index, both from Gaia DR4.</p>
+          <p className="formal-credit">Credit: ESA/Gaia/DPAC.</p>
         </SourceCard>
         <SourceCard
           title="Tycho-2"
@@ -208,7 +208,7 @@ export function DataSourcesPage() {
       <div>
         <p>Seiza’s v4 object catalog records source URLs, raw-file hashes, the curation revision, and build policy. The server’s object-details API exposes source-qualified records and catalog provenance so users can trace a label back to its origin.</p>
         <div className="source-links">
-          <a href="https://downloads.seiza.fyi/data/v4/manifest.json">Current data manifest <span aria-hidden="true">↗</span></a>
+          <a href="https://downloads.seiza.fyi/data/v6/manifest.json">Current data manifest <span aria-hidden="true">↗</span></a>
           <a href="/docs/api#catalog-api">Catalog API documentation <span aria-hidden="true">→</span></a>
         </div>
       </div>

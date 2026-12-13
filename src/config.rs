@@ -670,6 +670,31 @@ mod tests {
     }
 
     #[test]
+    fn seiza_library_discovers_the_dr4_g17_bundle() {
+        let directory = std::env::temp_dir().join(format!(
+            "seiza-server-dr4-discovery-{}",
+            uuid::Uuid::now_v7()
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        // The dr4-g17 bundle's solver pair, as production installs it.
+        let stars = directory.join("stars-gaia.bin");
+        let index = directory.join("blind-gaia17.idx");
+        std::fs::write(&stars, b"dr4 g17").unwrap();
+        std::fs::write(&index, b"dr4 index").unwrap();
+
+        assert_eq!(
+            optional_data_path(data_paths::star_data(Some(&directory))).unwrap(),
+            Some(stars.clone())
+        );
+        assert_eq!(
+            data_paths::blind_index_beside(None, &stars).unwrap(),
+            Some(index)
+        );
+
+        std::fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
     fn absent_default_catalog_remains_optional() {
         assert_eq!(
             optional_data_path(Err(DataPathError::NoDefault {

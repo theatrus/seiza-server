@@ -117,10 +117,12 @@ fresh astrometry. See the [metadata retention limits](https://github.com/theatru
 
 ## Quick start
 
-Install Seiza CLI 0.8.1 or newer, then get the prebuilt catalogs and maintained
-blind index. The server automatically prefers the deep Gaia G<=17 catalog and
-its matching G<=16 index when both are present. Seiza 0.8.1's prebuilt object
-catalog is memory-mapped, includes the expanded LBN and Cederblad datasets, and
+Install Seiza CLI 0.70 or newer, then get the Gaia DR4 G<=17 star catalog, its
+G<=16 blind index and the annotation catalogs from the `dr4-g17` bundle. The
+server finds the star catalog in `SEIZA_CATALOG_DIR` and the blind index beside
+it. Keep the DR3 bundle's files out of that directory: its
+`stars-deep-gaia17.bin` would be preferred over DR4's `stars-gaia.bin`. The
+prebuilt object catalog is memory-mapped, includes the expanded LBN and Cederblad datasets, and
 provides embedded spatial and designation indexes. The prebuilt bundle also
 includes `stars-lite-tycho2.ids.bin`; the server turns its proper,
 Bayer/Flamsteed, variable, and double-star designations into a separate,
@@ -128,7 +130,9 @@ magnitude-limited overlay layer.
 
 ```bash
 cargo install seiza-cli
-seiza download-data prebuilt --output ../seiza-data
+seiza download-data prebuilt --gaia-release dr4-g17 --output ../seiza-data \
+  --file stars-gaia.bin --file blind-gaia17.idx --file objects.bin \
+  --file stars-lite-tycho2.ids.bin --file transients.bin --file minor-bodies.bin
 
 cp .env.example .env # copy the values into your shell or dotenv runner
 export SEIZA_CATALOG_DIR="$PWD/../seiza-data"
@@ -181,8 +185,8 @@ download the original, heartbeat while solving, and complete through the
 authenticated internal worker API.
 
 ```bash
-SEIZA_STAR_DATA=/data/stars-deep-gaia17.bin \
-SEIZA_BLIND_INDEX=/data/blind-gaia16.idx \
+SEIZA_STAR_DATA=/data/stars-gaia.bin \
+SEIZA_BLIND_INDEX=/data/blind-gaia17.idx \
 SEIZA_WORKER_TOKEN="$SEIZA_WORKER_TOKEN" \
 cargo run -- worker --server http://api-host:8080
 ```
@@ -435,8 +439,8 @@ are currently supported:
 | --- | --- | --- |
 | `SEIZA_BIND_ADDR` | `127.0.0.1:8080` | Axum listen address |
 | `SEIZA_CATALOG_DIR` | Seiza platform default | Directory searched for canonically named prebuilt Seiza datasets; uses the same platform-specific default as `seiza setup` |
-| `SEIZA_STAR_DATA` | unset | Seiza tile catalog path; automatic discovery prefers `stars-deep-gaia17.bin` |
-| `SEIZA_BLIND_INDEX` | unset | Seiza persisted blind-index path; automatic discovery uses `blind-gaia16.idx` |
+| `SEIZA_STAR_DATA` | unset | Seiza tile catalog path; automatic discovery takes the deepest catalog in `SEIZA_CATALOG_DIR`, `stars-gaia.bin` for the DR4 G<=17 bundle |
+| `SEIZA_BLIND_INDEX` | unset | Seiza persisted blind-index path; automatic discovery uses the index beside the star catalog, `blind-gaia17.idx` for DR4 |
 | `SEIZA_OBJECT_DATA` | unset | Optional Seiza object catalog for named overlay annotations |
 | `SEIZA_STAR_IDENTIFIER_DATA` | unset | Optional Tycho/Bright Star/GCVS/WDS/IAU identifier sidecar; automatic discovery uses `stars-lite-tycho2.ids.bin` |
 | `SEIZA_TRANSIENT_DATA` | unset | Optional reloadable Seiza object catalog containing transient events |

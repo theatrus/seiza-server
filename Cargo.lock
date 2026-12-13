@@ -1855,6 +1855,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "healpix"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dcb3ba057d9ba971f8183c4666f22ffca59d556edaa118a88edb85a9b26d473d"
+dependencies = [
+ "arrayvec",
+ "either",
+ "triomphe",
+]
+
+[[package]]
 name = "heapless"
 version = "0.7.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2714,9 +2725,9 @@ dependencies = [
 
 [[package]]
 name = "numeris"
-version = "0.6.0"
+version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "503bc82e6cdd0045457ad5925eab99e7b680428ece74181e781190295909c7d4"
+checksum = "9ad2d817d1a539bad270d15d4dbe885081f61195d6d7cf2cd487d61df217bdf5"
 dependencies = [
  "num-complex",
  "num-traits",
@@ -3535,9 +3546,9 @@ dependencies = [
 
 [[package]]
 name = "satkit"
-version = "0.24.1"
+version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6aadc5aed3bc1f141034a6a8ece0ba446352a59385feb52d82d74572b88c6cbe"
+checksum = "69fbb94ab1650f469f7acf21d1992159772426ce05c52a65b8c0ccc0429827db"
 dependencies = [
  "flate2",
  "log",
@@ -3603,11 +3614,12 @@ dependencies = [
 
 [[package]]
 name = "seiza"
-version = "0.68.0"
+version = "0.71.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "048391c8732f05b159c22747a3b443a21b540b87d6aa71939433122a765647dc"
+checksum = "9764ade11f445de87334c091ac64ee05da0528d8f2696b2bc4d6dc132ef90dc1"
 dependencies = [
  "directories",
+ "healpix",
  "image",
  "memmap2",
  "multiversion",
@@ -3623,6 +3635,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "thiserror 2.0.21",
+ "zstd 0.14.0",
 ]
 
 [[package]]
@@ -3650,9 +3663,9 @@ checksum = "6e17c1f787b013062ec36e7684424b11d791ebdfcfcabd1e1f010142904f0790"
 
 [[package]]
 name = "seiza-download"
-version = "0.13.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ef4cbb1dac23a640517d70ba39edd1c8632bef73bbe5a3c4e5732cbcdec04905"
+checksum = "cbcef74997254240426bbd790c86000a010b843910383ebba6fa255f8ff1e947"
 dependencies = [
  "async-compression",
  "directories",
@@ -3673,9 +3686,9 @@ dependencies = [
 
 [[package]]
 name = "seiza-fits"
-version = "0.14.0"
+version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a912f9fd4e61d0ca82081ff453abef896d979341a3094c0b446ce680eee4192"
+checksum = "d9e6f3f79e6d451061f88a0fcda644f7a742b79c9256f90cbae0e4f827d2d2bd"
 dependencies = [
  "flate2",
  "memmap2",
@@ -3688,9 +3701,9 @@ dependencies = [
 
 [[package]]
 name = "seiza-image-io"
-version = "0.19.0"
+version = "0.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c50449fb97367a637bb30e4bc26cae2b93740f2cc6d10fad256c14fc45b401dc"
+checksum = "fa25cc2eff0a58107635f743d4daf202d089dfb37601beefd43f50c68851fd1b"
 dependencies = [
  "chrono",
  "image",
@@ -3711,9 +3724,9 @@ checksum = "43903045bca0b629b5bda14bfda11b26758bbb3fd51d24dedb253c0155020f1d"
 
 [[package]]
 name = "seiza-satellites"
-version = "0.27.8"
+version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97596df86efb39ec185224837a017b1ea6842e96a9005919354877d3fbb523a3"
+checksum = "d6a177d23cab83e24bd5a4851b15401d9149a62e41a40fca6e4679b7c79c66cd"
 dependencies = [
  "directories",
  "fs2",
@@ -3786,9 +3799,9 @@ dependencies = [
 
 [[package]]
 name = "seiza-stretch"
-version = "0.8.0"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f777a8d67fc2c520ca31f83599396289da030d832aff138ae393b802cf5e129"
+checksum = "77b6444bff30a9d21637bfb9ff204ddcbe6947aef8a9c47261a926abd18a9e76"
 dependencies = [
  "rayon",
  "seiza-stats",
@@ -3798,9 +3811,9 @@ dependencies = [
 
 [[package]]
 name = "seiza-xisf"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd723e33828fcfa70ef91761aaf3743f50a7c89b6b136c4032e6c73eced0a763"
+checksum = "ec5a9505ff1e8b78a1801a0968913ecda2569d473237fe5d6691ca5343775fae"
 dependencies = [
  "flate2",
  "lz4_flex",
@@ -4741,6 +4754,12 @@ dependencies = [
  "tracing-core",
  "tracing-log",
 ]
+
+[[package]]
+name = "triomphe"
+version = "0.1.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0d15f4f5898bcfc5d8a8e45ed30b2f108d710c1a2e5489dbf80e078f707181bc"
 
 [[package]]
 name = "try-lock"
