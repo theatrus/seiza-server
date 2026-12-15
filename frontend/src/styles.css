@@ -424,17 +424,19 @@ dd { margin: 0; color: #d8e6e8; font-family: ui-monospace, monospace; font-size:
 .model-example-copy .model-name { color: #e9c46a; font-size: .9rem; }
 .model-example-copy pre { padding: .9rem; border: 1px solid #31515b; background: #0a1b21; color: #c7e8ec; font-size: .79rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .model-comparison, .model-layer-preview { min-width: 0; margin: 0; border: 1px solid #31515b; background: #0a1b21; }
-.model-comparison-image { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #060a0e; }
-.model-comparison-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.model-image-viewport { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: #060a0e; }
+.model-image-viewport img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.model-comparison-overlay { position: absolute; inset: 0; }
+.model-view-picker { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; color: #c4dce0; font-size: .8rem; font-weight: 700; }
+.model-view-picker select { min-height: 32px; padding: .25rem .5rem; border: 1px solid #3d5b65; border-radius: 3px; background: #112730; color: #d8e8eb; font: inherit; }
 .model-comparison-divider { position: absolute; inset-block: 0; width: 2px; background: #f0d17d; pointer-events: none; transform: translateX(-50%); }
 .model-comparison-control { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .7rem .85rem; color: #c4dce0; font-size: .78rem; font-weight: 700; }
 .model-comparison-control input { width: 100%; min-width: 0; min-height: 24px; margin: 0; accent-color: #e9c46a; cursor: ew-resize; }
-.model-layer-preview > img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; background: #060a0e; }
 .model-layer-preview figcaption { padding: .8rem .9rem; color: #a1b7bf; font-size: .82rem; line-height: 1.5; }
 .model-layer-buttons { display: flex; flex-wrap: wrap; gap: .3rem; padding: .6rem; }
 .model-layer-buttons button { padding: .45rem .64rem; border: 1px solid #3d5b65; border-radius: 3px; background: #112730; color: #d8e8eb; font: inherit; font-size: .78rem; cursor: pointer; }
 .model-layer-buttons button[aria-pressed="true"] { border-color: #e9c46a; background: #e9c46a; color: #071018; }
-.model-layer-buttons button:focus-visible, .model-comparison-control input:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
+.model-layer-buttons button:focus-visible, .model-comparison-control input:focus-visible, .model-view-picker select:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
 .model-run { border-bottom: 0; }
 
 @media (width <= 780px) {
