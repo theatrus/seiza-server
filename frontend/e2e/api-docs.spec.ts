@@ -136,12 +136,25 @@ test('documents the three models and displays their real-image results', async (
 
   const starRemoval = page.getByRole('region', { name: 'Star Removal', exact: true })
   await expect(starRemoval.getByText('starless-v1-x74', { exact: true })).toBeVisible()
-  for (const name of ['Starless', 'Stars', 'Diffraction spikes', 'Galaxies']) {
+  await expect(starRemoval.getByRole('button', { name: 'Starless', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  for (const name of ['Starless', 'Stars', 'Diffraction spikes']) {
     const button = starRemoval.getByRole('button', { name, exact: true })
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     await expect(starRemoval.getByRole('img', { name: `Pinwheel Galaxy, ${name.toLowerCase()} layer` })).toHaveJSProperty('naturalWidth', 1200)
   }
+  const extract = starRemoval.getByRole('checkbox', { name: 'Extract half the galaxy signal' })
+  const galaxies = starRemoval.getByRole('button', { name: 'Galaxies', exact: true })
+  await expect(galaxies).toHaveCount(0)
+  await extract.check()
+  await starRemoval.getByRole('button', { name: 'Starless', exact: true }).click()
+  await expect(starRemoval.getByRole('img', { name: 'Pinwheel Galaxy, starless layer' })).toHaveAttribute('src', '/model-examples/m101-layer-split-starless.webp')
+  await expect(starRemoval.getByRole('img', { name: 'Pinwheel Galaxy, starless layer' })).toHaveJSProperty('naturalWidth', 1200)
+  await galaxies.click()
+  await expect(galaxies).toHaveAttribute('aria-pressed', 'true')
+  await expect(starRemoval.getByRole('img', { name: 'Pinwheel Galaxy, galaxies layer' })).toHaveJSProperty('naturalWidth', 1200)
+  await extract.uncheck()
+  await expect(starRemoval.getByRole('img', { name: 'Pinwheel Galaxy, starless layer' })).toHaveAttribute('src', '/model-examples/m101-layer-starless.webp')
   await expect(page.getByRole('link', { name: 'Published model manifest' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/models/v1/manifest.json')
   await expect(page.getByRole('link', { name: 'Get PSF Studio', exact: true })).toHaveAttribute('href', 'https://psf.studio/#download')
 })

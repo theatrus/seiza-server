@@ -6,7 +6,7 @@ const exampleRoot = '/model-examples'
 
 const layers = [
   { id: 'original', title: 'Original', description: 'The Pinwheel Galaxy and its foreground stars in a dual-band stack.' },
-  { id: 'starless', title: 'Starless', description: 'The image with stars removed and half the separated galaxy signal retained.' },
+  { id: 'starless', title: 'Starless', description: 'The Pinwheel Galaxy with modeled foreground stars removed. The galaxy stays in this image.' },
   { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
   { id: 'spikes', title: 'Diffraction spikes', description: 'This refractor image contains very little signal in the diffraction-spike layer.' },
   { id: 'galaxies', title: 'Galaxies', description: 'The share of the Pinwheel Galaxy and other cataloged galaxies assigned to this layer.' },
@@ -38,16 +38,31 @@ function Comparison({ target, result, before, after }: {
 }
 
 function LayerPreview() {
-  const [selection, setSelection] = useState<(typeof layers)[number]['id']>('original')
+  const [selection, setSelection] = useState<(typeof layers)[number]['id']>('starless')
+  const [extractGalaxy, setExtractGalaxy] = useState(false)
   const selected = layers.find(layer => layer.id === selection) ?? layers[0]
+  const visibleLayers = extractGalaxy ? layers : layers.filter(layer => layer.id !== 'galaxies')
+  const showsSplitStarless = extractGalaxy && selected.id === 'starless'
+  const layerAsset = showsSplitStarless ? 'split-starless' : selected.id
+  const description = showsSplitStarless
+    ? 'The image after removing foreground stars and assigning half the separated galaxy signal to its own layer.'
+    : selected.description
   return <figure className="model-layer-preview">
+    <label className="model-layer-mode">
+      <input type="checkbox" checked={extractGalaxy} onChange={event => {
+        const extract = event.currentTarget.checked
+        setExtractGalaxy(extract)
+        if (!extract && selection === 'galaxies') setSelection('starless')
+      }} />
+      Extract half the galaxy signal
+    </label>
     <div className="model-layer-buttons" role="group" aria-label="Pinwheel Galaxy layers">
-      {layers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
+      {visibleLayers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
         onClick={() => setSelection(layer.id)}>{layer.title}</button>)}
     </div>
-    <img src={`${exampleRoot}/m101-layer-${selected.id}.webp`} alt={`Pinwheel Galaxy, ${selected.title.toLowerCase()} layer`}
+    <img src={`${exampleRoot}/m101-layer-${layerAsset}.webp`} alt={`Pinwheel Galaxy, ${selected.title.toLowerCase()} layer`}
       width="1200" height="800" loading="lazy" />
-    <figcaption aria-live="polite">{selected.description}</figcaption>
+    <figcaption aria-live="polite">{description}</figcaption>
   </figure>
 }
 
@@ -81,8 +96,8 @@ export function ModelReferencesPage() {
         <h2 id="ai-sharpen">Sharpen</h2>
         <p className="model-name"><code>sharpen-v1-s102</code></p>
         <p>The model measures star profiles across the image. Set separate target widths for stars and other structure. A smaller fraction asks for more sharpening. Run it while the linear image still has stars to measure.</p>
-        <p>In this RGB Pleiades stack (M45), the median full width at half maximum dropped from 3.55 to 2.95 pixels across 31 matched, unsaturated stars. The comparison uses the same crop and stretch, with noise rolloff enabled for sharpening.</p>
-        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.8 --rest 0.8 --rolloff 1'}</code></pre>
+        <p>This wider view of the RGB Pleiades stack (M45) uses gentle sharpening with noise rolloff. Across 104 matched, unsaturated stars, the median full width at half maximum dropped from 3.19 to 3.04 pixels. Both views use the same stretch.</p>
+        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.90 --rest 0.92 --rolloff 1'}</code></pre>
       </div>
       <Comparison target="the Pleiades" result="Sharpened" before={`${exampleRoot}/m45-original.webp`} after={`${exampleRoot}/m45-sharpened.webp`} />
     </section>
@@ -91,9 +106,10 @@ export function ModelReferencesPage() {
       <div className="model-example-copy">
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
-        <p>Save four aligned linear FITS layers for the starless image, stars, diffraction spikes, and galaxies. Set how much halo and galaxy signal stays in the starless layer. For galaxy separation, plate-solve the input and install the catalogs with <code>seiza setup</code>.</p>
-        <p>In the Pinwheel Galaxy (M101), the starless layer keeps half the separated galaxy signal and 15% of the halo signal. The original and starless views share a stretch. The other layers have separate stretches so their fainter signal is visible.</p>
-        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --galaxies-output galaxies.fits \\\n  --halos-kept 0.15 --galaxies-kept 0.5'}</code></pre>
+        <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
+        <p>This Pinwheel Galaxy (M101) example keeps the galaxy in the starless image. The original and starless views share a stretch. The stars and spikes layers use separate stretches.</p>
+        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --halos-kept 0.15 --galaxies-kept 1'}</code></pre>
+        <p>To save a separate galaxy layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
       </div>
       <LayerPreview />
     </section>
