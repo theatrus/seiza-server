@@ -2,18 +2,14 @@ import { useState } from 'react'
 
 const manifest = 'https://downloads.seiza.fyi/models/v1/manifest.json'
 const cliGuide = 'https://github.com/theatrus/seiza/blob/v0.72.5/seiza-cli/README.md#learned-models-experimental'
-const m13Source = 'https://learn.astropy.org/tutorials/FITS-images.html'
-const m51Source = 'https://archive.stsci.edu/prepds/m51/datalist.html'
-const legacyCutout = 'https://www.legacysurvey.org/viewer/cutout.fits?ra=202.476&dec=47.230&layer=ls-dr9&pixscale=0.8&size=1920&bands=r'
-const legacyCredits = 'https://www.legacysurvey.org/acknowledgment/'
 const exampleRoot = '/model-examples'
 
 const layers = [
-  { id: 'original', title: 'Original', description: 'The Whirlpool Galaxy and its companion in the Legacy Surveys DR9 r-band image.' },
-  { id: 'starless', title: 'Starless', description: 'The residual image after assigning stars, spikes and galaxy signal to their layers.' },
-  { id: 'stars', title: 'Stars', description: 'The stellar cores and wings, plus the halo signal moved out of the starless image.' },
-  { id: 'spikes', title: 'Diffraction spikes', description: 'Diffraction structure the model assigned to this layer.' },
-  { id: 'galaxies', title: 'Galaxies', description: 'Galaxy light associated with cataloged objects in the plate-solved field.' },
+  { id: 'original', title: 'Original', description: 'The Pinwheel Galaxy and its foreground stars in a dual-band stack.' },
+  { id: 'starless', title: 'Starless', description: 'The Pinwheel Galaxy with modeled foreground stars removed. The galaxy stays in this image.' },
+  { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
+  { id: 'spikes', title: 'Diffraction spikes', description: 'This refractor image contains very little signal in the diffraction-spike layer.' },
+  { id: 'galaxies', title: 'Galaxies', description: 'The share of the Pinwheel Galaxy and other cataloged galaxies assigned to this layer.' },
 ] as const
 
 function Comparison({ target, result, before, after }: {
@@ -33,7 +29,7 @@ function Comparison({ target, result, before, after }: {
     <div className="model-comparison-control">
       <span>Original</span>
       <input type="range" min="0" max="100" value={split}
-        aria-label={`Compare original and ${result.toLowerCase()} ${target}`}
+        aria-label={`Compare original and ${result.toLowerCase()} views of ${target}`}
         aria-valuetext={`${split}% original, ${100 - split}% ${result.toLowerCase()}`}
         onChange={event => setSplit(Number(event.currentTarget.value))} />
       <span>{result}</span>
@@ -42,19 +38,31 @@ function Comparison({ target, result, before, after }: {
 }
 
 function LayerPreview() {
-  const [selection, setSelection] = useState<(typeof layers)[number]['id']>('original')
+  const [selection, setSelection] = useState<(typeof layers)[number]['id']>('starless')
+  const [extractGalaxy, setExtractGalaxy] = useState(false)
   const selected = layers.find(layer => layer.id === selection) ?? layers[0]
+  const visibleLayers = extractGalaxy ? layers : layers.filter(layer => layer.id !== 'galaxies')
+  const showsSplitStarless = extractGalaxy && selected.id === 'starless'
+  const layerAsset = showsSplitStarless ? 'split-starless' : selected.id
+  const description = showsSplitStarless
+    ? 'The image after removing foreground stars and assigning half the separated galaxy signal to its own layer.'
+    : selected.description
   return <figure className="model-layer-preview">
-    <div className="model-layer-buttons" role="group" aria-label="Whirlpool Galaxy layers">
-      {layers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
+    <label className="model-layer-mode">
+      <input type="checkbox" checked={extractGalaxy} onChange={event => {
+        const extract = event.currentTarget.checked
+        setExtractGalaxy(extract)
+        if (!extract && selection === 'galaxies') setSelection('starless')
+      }} />
+      Extract half the galaxy signal
+    </label>
+    <div className="model-layer-buttons" role="group" aria-label="Pinwheel Galaxy layers">
+      {visibleLayers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
         onClick={() => setSelection(layer.id)}>{layer.title}</button>)}
     </div>
-    <img src={`${exampleRoot}/m51-layer-${selected.id}.webp`} alt={`Whirlpool Galaxy, ${selected.title.toLowerCase()} layer`}
+    <img src={`${exampleRoot}/m101-layer-${layerAsset}.webp`} alt={`Pinwheel Galaxy, ${selected.title.toLowerCase()} layer`}
       width="1200" height="800" loading="lazy" />
-    <figcaption>
-      <span aria-live="polite">{selected.description}</span>{' '}
-      <a href={legacyCredits}>Legacy Surveys / D. Lang (Perimeter Institute)</a>
-    </figcaption>
+    <figcaption aria-live="polite">{description}</figcaption>
   </figure>
 }
 
@@ -62,8 +70,8 @@ export function ModelReferencesPage() {
   return <main className="sources-page models-page">
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
-      <p className="intro">Three Seiza models for linear FITS and XISF images. Compare actual outputs on the Hercules Cluster and the Whirlpool Galaxy, then try the same tools on your own data.</p>
-      <p>All examples were processed with Seiza 0.72.5 on CPU.</p>
+      <p className="intro">Compare three Seiza models for linear FITS and XISF images on real stacks of the Flaming Star Nebula field, the Pleiades, and the Pinwheel Galaxy.</p>
+      <p>Images from the Seiza imaging archive, processed with Seiza 0.72.5 on CPU.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
         <a href="#ai-sharpen">Sharpen</a>
@@ -77,10 +85,10 @@ export function ModelReferencesPage() {
         <h2 id="ai-denoise">Denoise</h2>
         <p className="model-name"><code>noise-v1-d33</code></p>
         <p>Adjust fine grain and broader mottling independently. Start with a calibrated linear stack and inspect the background and faint structure at the same stretch.</p>
-        <p>In this five-second blue-filter exposure of M13, fine-scale background scatter dropped from 22.7 to 8.0 sample units in a fixed sky patch. Both sides use the same stretch. <a href={m13Source}>Astropy FITS tutorial</a></p>
-        <pre><code>seiza model denoise stack.fits -o clean.fits --high-amount 0.65 --low-amount 0.45</code></pre>
+        <p>In this Hα stack of the Flaming Star Nebula field (Sh2-230), the model softened fine grain while leaving the emission filaments visible. In one fixed sky patch, fine-scale scatter fell from 13.5 to 7.6 sample units. Both views use the same stretch.</p>
+        <pre><code>{'seiza model denoise stack.fits -o clean.fits \\\n  --high-amount 0.45 --low-amount 0.25'}</code></pre>
       </div>
-      <Comparison target="M13" result="Denoised" before={`${exampleRoot}/m13-original.webp`} after={`${exampleRoot}/m13-denoised.webp`} />
+      <Comparison target="the Flaming Star field" result="Denoised" before={`${exampleRoot}/sh2-230-original.webp`} after={`${exampleRoot}/sh2-230-denoised.webp`} />
     </section>
 
     <section className="source-section model-section" aria-labelledby="ai-sharpen">
@@ -88,21 +96,20 @@ export function ModelReferencesPage() {
         <h2 id="ai-sharpen">Sharpen</h2>
         <p className="model-name"><code>sharpen-v1-s102</code></p>
         <p>The model measures star profiles across the image. Set separate target widths for stars and other structure. A smaller fraction asks for more sharpening. Run it while the linear image still has stars to measure.</p>
-        <p>On a cutout from Hubble’s F435W Whirlpool Galaxy mosaic, the median full width at half maximum of five matched, unsaturated stars fell from 4.87 to 4.11 pixels. Both sides use the same stretch.</p>
-        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.65 --rest 0.7'}</code></pre>
-        <p>Data courtesy of NASA, ESA, and the Hubble Heritage Team (STScI/AURA). <a href={m51Source}>Hubble Heritage science mosaic</a></p>
+        <p>This wider view of the RGB Pleiades stack (M45) uses gentle sharpening with noise rolloff. Across 104 matched, unsaturated stars, the median full width at half maximum dropped from 3.19 to 3.04 pixels. Both views use the same stretch.</p>
+        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.90 --rest 0.92 --rolloff 1'}</code></pre>
       </div>
-      <Comparison target="M51" result="Sharpened" before={`${exampleRoot}/m51-detail-original.webp`} after={`${exampleRoot}/m51-detail-sharpened.webp`} />
+      <Comparison target="the Pleiades" result="Sharpened" before={`${exampleRoot}/m45-original.webp`} after={`${exampleRoot}/m45-sharpened.webp`} />
     </section>
 
     <section className="source-section model-section" aria-labelledby="star-removal">
       <div className="model-example-copy">
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
-        <p>Save four aligned linear FITS layers for the starless image, stars, diffraction spikes, and galaxies. Set how much halo and galaxy signal stays in the starless layer. For galaxy separation, plate-solve the input and install the catalogs with <code>seiza setup</code>.</p>
-        <p>The M51 example uses zero retention for halos and galaxies. Adding the four FITS outputs reconstructs the input with a maximum difference of about 1.34 × 10⁻⁶ sample units. The original and starless views share a stretch. The other layers are stretched separately, revealing traces of spiral structure in the stars and spikes layers.</p>
-        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --galaxies-output galaxies.fits \\\n  --halos-kept 0 --galaxies-kept 0'}</code></pre>
-        <p>The previews use a single-band cutout from the DESI Legacy Imaging Surveys DR9. <a href={legacyCutout}>Source FITS</a></p>
+        <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
+        <p>This Pinwheel Galaxy (M101) example keeps the galaxy in the starless image. The original and starless views share a stretch. The stars and spikes layers use separate stretches.</p>
+        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --halos-kept 0.15 --galaxies-kept 1'}</code></pre>
+        <p>To save a separate galaxy layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
       </div>
       <LayerPreview />
     </section>
