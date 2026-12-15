@@ -5,10 +5,11 @@ All notable changes to Seiza Server are documented here. Versions follow
 
 ## Unreleased
 
-- Find the published denoise and sharpen models at `/models`, with CLI
-  commands for using each model on a linear stack.
-- Update to Seiza 0.68.0, seiza-fits 0.14.0, seiza-image-io 0.19.0,
-  seiza-satellites 0.27.8 and seiza-xisf 0.15.0.
+- Compare the published Denoise, Sharpen, and Star Removal models at `/models`
+  using real observations of M13 and M51. Inspect all four Star Removal layers
+  and find the model controls in Seiza Desktop, PSF Studio, and the CLI.
+- Update to Seiza 0.72.5, seiza-fits 0.15.0, seiza-image-io 0.20.0,
+  seiza-satellites 0.30.0 and seiza-xisf 0.16.0.
 
 - Draw deep-sky objects of unknown size on request. Annotations left out
   unnamed objects smaller than the minimum marker size, and counted an
