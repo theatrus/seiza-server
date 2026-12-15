@@ -438,7 +438,7 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
         <div className="text-links hero-links">
           <a href="https://github.com/theatrus/seiza">Explore the source <span aria-hidden="true">↗</span></a>
           <Link to="/data-sources">See our data sources <span aria-hidden="true">→</span></Link>
-          <a href="/models">AI denoise and sharpen <span aria-hidden="true">→</span></a>
+          <a href="/models">AI model comparisons <span aria-hidden="true">→</span></a>
         </div>
       </div>
       {!backdrop && <div className="hero-mark" aria-hidden="true">

@@ -3614,9 +3614,9 @@ dependencies = [
 
 [[package]]
 name = "seiza"
-version = "0.71.1"
+version = "0.72.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9764ade11f445de87334c091ac64ee05da0528d8f2696b2bc4d6dc132ef90dc1"
+checksum = "789e83fb4f0488d975538d0869481d443e7451f342c3464506aa6666c521edf2"
 dependencies = [
  "directories",
  "healpix",
@@ -3663,9 +3663,9 @@ checksum = "6e17c1f787b013062ec36e7684424b11d791ebdfcfcabd1e1f010142904f0790"
 
 [[package]]
 name = "seiza-download"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cbcef74997254240426bbd790c86000a010b843910383ebba6fa255f8ff1e947"
+checksum = "fc2469790e669c9dee2ce829a5eb5f886d31be53d2f131d32e46976b758a6070"
 dependencies = [
  "async-compression",
  "directories",
@@ -3724,9 +3724,9 @@ checksum = "43903045bca0b629b5bda14bfda11b26758bbb3fd51d24dedb253c0155020f1d"
 
 [[package]]
 name = "seiza-satellites"
-version = "0.29.0"
+version = "0.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d6a177d23cab83e24bd5a4851b15401d9149a62e41a40fca6e4679b7c79c66cd"
+checksum = "ac73d55726feb904bf13ba6e35c722bce05c64ce68f2fefd38e71c763cf133e1"
 dependencies = [
  "directories",
  "fs2",
