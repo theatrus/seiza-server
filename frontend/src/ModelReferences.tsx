@@ -5,11 +5,10 @@ const cliGuide = 'https://github.com/theatrus/seiza/blob/v0.72.5/seiza-cli/READM
 const exampleRoot = '/model-examples'
 
 const layers = [
-  { id: 'original', title: 'Original', description: 'The Pinwheel Galaxy and its foreground stars in a dual-band stack.' },
-  { id: 'starless', title: 'Starless', description: 'The Pinwheel Galaxy with modeled foreground stars removed. The galaxy stays in this image.' },
+  { id: 'original', title: 'Original', description: 'A calibrated Hα stack of the Crescent Nebula with its surrounding star field.' },
+  { id: 'starless', title: 'Starless', description: 'The nebula’s bright rim and interior filaments remain visible after star removal. Some faint stellar points remain.' },
   { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
   { id: 'spikes', title: 'Diffraction spikes', description: 'This refractor image contains very little signal in the diffraction-spike layer.' },
-  { id: 'galaxies', title: 'Galaxies', description: 'The share of the Pinwheel Galaxy and other cataloged galaxies assigned to this layer.' },
 ] as const
 
 function Comparison({ target, result, before, after }: {
@@ -39,30 +38,15 @@ function Comparison({ target, result, before, after }: {
 
 function LayerPreview() {
   const [selection, setSelection] = useState<(typeof layers)[number]['id']>('starless')
-  const [extractGalaxy, setExtractGalaxy] = useState(false)
   const selected = layers.find(layer => layer.id === selection) ?? layers[0]
-  const visibleLayers = extractGalaxy ? layers : layers.filter(layer => layer.id !== 'galaxies')
-  const showsSplitStarless = extractGalaxy && selected.id === 'starless'
-  const layerAsset = showsSplitStarless ? 'split-starless' : selected.id
-  const description = showsSplitStarless
-    ? 'The image after removing foreground stars and assigning half the separated galaxy signal to its own layer.'
-    : selected.description
   return <figure className="model-layer-preview">
-    <label className="model-layer-mode">
-      <input type="checkbox" checked={extractGalaxy} onChange={event => {
-        const extract = event.currentTarget.checked
-        setExtractGalaxy(extract)
-        if (!extract && selection === 'galaxies') setSelection('starless')
-      }} />
-      Extract half the galaxy signal
-    </label>
-    <div className="model-layer-buttons" role="group" aria-label="Pinwheel Galaxy layers">
-      {visibleLayers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
+    <div className="model-layer-buttons" role="group" aria-label="Crescent Nebula layers">
+      {layers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
         onClick={() => setSelection(layer.id)}>{layer.title}</button>)}
     </div>
-    <img src={`${exampleRoot}/m101-layer-${layerAsset}.webp`} alt={`Pinwheel Galaxy, ${selected.title.toLowerCase()} layer`}
+    <img src={`${exampleRoot}/crescent-layer-${selected.id}.webp`} alt={`Crescent Nebula, ${selected.title.toLowerCase()} layer`}
       width="1200" height="800" loading="lazy" />
-    <figcaption aria-live="polite">{description}</figcaption>
+    <figcaption aria-live="polite">{selected.description}</figcaption>
   </figure>
 }
 
@@ -70,7 +54,7 @@ export function ModelReferencesPage() {
   return <main className="sources-page models-page">
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
-      <p className="intro">Compare three Seiza models for linear FITS and XISF images on real stacks of the Flaming Star Nebula field, the Pleiades, and the Pinwheel Galaxy.</p>
+      <p className="intro">Compare three Seiza models for linear FITS and XISF images on real stacks of the Flaming Star Nebula field, the Pleiades, and the Crescent Nebula.</p>
       <p>Images from the Seiza imaging archive, processed with Seiza 0.72.5 on CPU.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
@@ -107,9 +91,9 @@ export function ModelReferencesPage() {
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
         <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
-        <p>This Pinwheel Galaxy (M101) example keeps the galaxy in the starless image. The original and starless views share a stretch. The stars and spikes layers use separate stretches.</p>
-        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --halos-kept 0.15 --galaxies-kept 1'}</code></pre>
-        <p>To save a separate galaxy layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
+        <p>The Crescent Nebula (NGC 6888) example uses a processed Hα master from the PSF Guard archive. The original and starless views share a stretch. The stars and spikes layers use separate stretches.</p>
+        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --stars-output stars.fits \\\n  --spikes-output spikes.fits --halos-kept 0.10 --galaxies-kept 1'}</code></pre>
+        <p>In galaxy fields, <code>--galaxies-kept 1</code> keeps galaxy light in the starless image. To extract some of it as a fourth layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
       </div>
       <LayerPreview />
     </section>
