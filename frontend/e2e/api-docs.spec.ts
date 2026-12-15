@@ -144,7 +144,7 @@ test('documents the three models and displays their real-image results', async (
   await expect(starRemoval.getByText('starless-v1-x74', { exact: true })).toBeVisible()
   await expect(starRemoval.getByRole('button', { name: 'Starless', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await starRemoval.getByRole('combobox', { name: 'Choose a view of the Crescent Nebula' }).selectOption({ label: 'Outer star field' })
-  for (const name of ['Starless', 'Original', 'Starless with G≤15', 'Stars', 'Diffraction spikes']) {
+  for (const name of ['Starless', 'Original', 'Stars', 'Diffraction spikes']) {
     const button = starRemoval.getByRole('button', { name, exact: true })
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')

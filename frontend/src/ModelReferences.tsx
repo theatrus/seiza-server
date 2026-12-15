@@ -22,7 +22,6 @@ const starRemovalViews = [fullField,
 const layers = [
   { id: 'original', title: 'Original', description: 'A calibrated Hα stack of the Crescent Nebula with its surrounding star field.' },
   { id: 'starless', title: 'Starless', description: 'The nebula’s bright rim and interior filaments remain visible after star removal. Some faint stellar points remain.' },
-  { id: 'shallow', title: 'Starless with G≤15', description: 'The same stack and model settings with the shallower catalog. Faint stars remain visible around the nebula.' },
   { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
   { id: 'spikes', title: 'Diffraction spikes', description: 'This refractor image contains very little signal in the diffraction-spike layer.' },
 ] as const
@@ -133,7 +132,7 @@ export function ModelReferencesPage() {
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
         <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
-        <p>The Crescent Nebula (NGC 6888) example uses a processed Hα master from the PSF Guard archive. Gaia DR4 G≤20 supplies 30,513 candidate positions in this field, compared with 930 from the G≤15 catalog. Compare both starless results at the same stretch.</p>
+        <p>The Crescent Nebula (NGC 6888) example uses a processed Hα master from the PSF Guard archive and 30,513 candidate positions from Gaia DR4 G≤20. The original and starless views share the same stretch at every framing.</p>
         <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --data data/stars-deep-dr4-gaia20.bin \\\n  --stars-output stars.fits --spikes-output spikes.fits \\\n  --halos-kept 0.10 --galaxies-kept 1'}</code></pre>
         <p>Choose the Gaia DR4 Solver G≤20 set in Seiza Desktop’s catalog settings. With the CLI, pass the deeper catalog file explicitly with <code>--data</code>.</p>
         <p>In galaxy fields, <code>--galaxies-kept 1</code> keeps galaxy light in the starless image. To extract some of it as a fourth layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
