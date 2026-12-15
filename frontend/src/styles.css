@@ -434,9 +434,10 @@ dd { margin: 0; color: #d8e6e8; font-family: ui-monospace, monospace; font-size:
 .model-comparison-control input { width: 100%; min-width: 0; min-height: 24px; margin: 0; accent-color: #e9c46a; cursor: ew-resize; }
 .model-layer-preview figcaption { padding: .8rem .9rem; color: #a1b7bf; font-size: .82rem; line-height: 1.5; }
 .model-layer-buttons { display: flex; flex-wrap: wrap; gap: .3rem; padding: .6rem; }
-.model-layer-buttons button { padding: .45rem .64rem; border: 1px solid #3d5b65; border-radius: 3px; background: #112730; color: #d8e8eb; font: inherit; font-size: .78rem; cursor: pointer; }
-.model-layer-buttons button[aria-pressed="true"] { border-color: #e9c46a; background: #e9c46a; color: #071018; }
-.model-layer-buttons button:focus-visible, .model-comparison-control input:focus-visible, .model-view-picker select:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
+.model-example-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem; }
+.model-layer-buttons button, .model-example-buttons button { padding: .45rem .64rem; border: 1px solid #3d5b65; border-radius: 3px; background: #112730; color: #d8e8eb; font: inherit; font-size: .78rem; cursor: pointer; }
+.model-layer-buttons button[aria-pressed="true"], .model-example-buttons button[aria-pressed="true"] { border-color: #e9c46a; background: #e9c46a; color: #071018; }
+.model-layer-buttons button:focus-visible, .model-example-buttons button:focus-visible, .model-comparison-control input:focus-visible, .model-view-picker select:focus-visible { outline: 2px solid #e9c46a; outline-offset: 2px; }
 .model-run { border-bottom: 0; }
 
 @media (width <= 780px) {

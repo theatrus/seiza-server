@@ -129,6 +129,10 @@ test('documents the three models and displays their real-image results', async (
   await denoise.getByRole('combobox', { name: 'Choose a view of the Flaming Star field' }).selectOption({ label: 'Background grain' })
   await expect(denoise.getByRole('img', { name: 'the Flaming Star field, original' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await expect(denoise.getByRole('img', { name: 'the Flaming Star field, denoised' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
+  await denoise.getByRole('button', { name: 'Western Veil', exact: true }).click()
+  await expect(denoise.getByRole('combobox', { name: 'Choose a view of the Western Veil' })).toHaveValue('0')
+  await expect(denoise.getByRole('img', { name: 'the Western Veil, original' })).toHaveJSProperty('naturalWidth', 1440)
+  await expect(denoise.getByRole('img', { name: 'the Western Veil, denoised' })).toHaveJSProperty('naturalWidth', 1440)
 
   const sharpen = page.getByRole('region', { name: 'Sharpen', exact: true })
   await expect(sharpen.getByText('sharpen-v1-s102', { exact: true })).toBeVisible()
@@ -139,6 +143,9 @@ test('documents the three models and displays their real-image results', async (
   await expect(sharpen.locator('pre')).toContainText('--stars 0.50 --rest 0.45')
   await sharpen.getByRole('combobox', { name: 'Choose a view of the Pleiades' }).selectOption({ label: 'Fainter stars' })
   await expect(sharpened).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
+  await sharpen.getByRole('button', { name: 'Elephant’s Trunk', exact: true }).click()
+  await expect(sharpen.getByRole('img', { name: 'the Elephant’s Trunk, original' })).toHaveJSProperty('naturalWidth', 1440)
+  await expect(sharpen.getByRole('img', { name: 'the Elephant’s Trunk, sharpened' })).toHaveJSProperty('naturalWidth', 1440)
 
   const starRemoval = page.getByRole('region', { name: 'Star Removal', exact: true })
   await expect(starRemoval.getByText('starless-v1-x74', { exact: true })).toBeVisible()
@@ -155,6 +162,12 @@ test('documents the three models and displays their real-image results', async (
   await expect(starRemoval.locator('pre')).toContainText('--data data/stars-deep-dr4-gaia20.bin')
   await expect(starRemoval.locator('pre')).toContainText('--galaxies-kept 1')
   await expect(starRemoval.getByText('--galaxies-output galaxies.fits', { exact: true })).toBeVisible()
+  await starRemoval.getByRole('button', { name: 'Soul Nebula', exact: true }).click()
+  await expect(starRemoval.getByRole('button', { name: 'Starless', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  for (const name of ['Starless', 'Original', 'Stars', 'Diffraction spikes']) {
+    await starRemoval.getByRole('button', { name, exact: true }).click()
+    await expect(starRemoval.getByRole('img', { name: `Soul Nebula, ${name.toLowerCase()} layer` })).toHaveJSProperty('naturalWidth', 1620)
+  }
   await expect(page.getByRole('link', { name: 'Published model manifest' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/models/v1/manifest.json')
   await expect(page.getByRole('link', { name: 'Get PSF Studio', exact: true })).toHaveAttribute('href', 'https://psf.studio/#download')
 })
