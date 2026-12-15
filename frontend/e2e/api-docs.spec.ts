@@ -122,15 +122,15 @@ test('documents the three models and displays their real-image results', async (
   await expect(page.getByRole('heading', { name: 'Denoise, sharpen, and remove stars', level: 1 })).toBeVisible()
   const denoise = page.getByRole('region', { name: 'Denoise', exact: true })
   await expect(denoise.getByText('noise-v1-d33', { exact: true })).toBeVisible()
-  const comparison = denoise.getByRole('slider', { name: 'Compare original and denoised M13' })
+  const comparison = denoise.getByRole('slider', { name: 'Compare original and denoised views of the Flaming Star field' })
   await comparison.press('ArrowRight')
   await expect(comparison).toHaveAttribute('aria-valuetext', '51% original, 49% denoised')
-  await expect(denoise.getByRole('img', { name: 'M13, denoised' })).toHaveJSProperty('naturalWidth', 900)
+  await expect(denoise.getByRole('img', { name: 'the Flaming Star field, denoised' })).toHaveJSProperty('naturalWidth', 900)
 
   const sharpen = page.getByRole('region', { name: 'Sharpen', exact: true })
   await expect(sharpen.getByText('sharpen-v1-s102', { exact: true })).toBeVisible()
   await expect(sharpen.locator('pre')).toContainText('seiza model install sharpen-v1-s102')
-  const sharpened = sharpen.getByRole('img', { name: 'M51, sharpened' })
+  const sharpened = sharpen.getByRole('img', { name: 'the Pleiades, sharpened' })
   await sharpened.scrollIntoViewIfNeeded()
   await expect(sharpened).toHaveJSProperty('naturalWidth', 900)
 
@@ -140,7 +140,7 @@ test('documents the three models and displays their real-image results', async (
     const button = starRemoval.getByRole('button', { name, exact: true })
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(starRemoval.getByRole('img', { name: `Whirlpool Galaxy, ${name.toLowerCase()} layer` })).toHaveJSProperty('naturalWidth', 1200)
+    await expect(starRemoval.getByRole('img', { name: `Pinwheel Galaxy, ${name.toLowerCase()} layer` })).toHaveJSProperty('naturalWidth', 1200)
   }
   await expect(page.getByRole('link', { name: 'Published model manifest' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/models/v1/manifest.json')
   await expect(page.getByRole('link', { name: 'Get PSF Studio', exact: true })).toHaveAttribute('href', 'https://psf.studio/#download')
