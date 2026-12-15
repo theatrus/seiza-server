@@ -5,7 +5,15 @@ const cliGuide = 'https://github.com/theatrus/seiza/blob/v0.72.5/seiza-cli/READM
 const exampleRoot = '/model-examples'
 
 type ExampleView = { title: string; origin: string; zoom: number }
-const fullField = { title: 'Wider field', origin: 'center', zoom: 1 }
+type Layer = { id: string; title: string; description?: string }
+type Example = {
+  id: string
+  title: string
+  views: ExampleView[]
+  description: string
+  layerDescriptions?: Record<string, string>
+}
+const fullField = { title: 'Wide field', origin: 'center', zoom: 1 }
 const denoiseViews = [fullField,
   { title: 'Emission filaments', origin: '80% 77%', zoom: 2 },
   { title: 'Background grain', origin: '7% 82%', zoom: 2 },
@@ -19,149 +27,144 @@ const starRemovalViews = [fullField,
   { title: 'Outer star field', origin: '94% 85%', zoom: 2 },
 ]
 
-const denoiseExamples = [
+const denoiseExamples: Example[] = [
   {
-    id: 'sh2-230', title: 'Flaming Star field', target: 'the Flaming Star field', views: denoiseViews,
+    id: 'sh2-230', title: 'Flaming Star field', views: denoiseViews,
     description: 'In this Hα stack of the Flaming Star field (Sh2-230), fine-scale scatter in a fixed sky patch fell from 13.5 to 7.6 sample units. Inspect the emission filaments at the same stretch.',
   },
   {
-    id: 'veil', title: 'Western Veil', target: 'the Western Veil',
+    id: 'veil', title: 'Western Veil',
     views: [fullField, { title: 'Bright filament', origin: '40% 18%', zoom: 2 },
       { title: 'Faint background', origin: '86% 82%', zoom: 2 }],
     description: 'In this Hα stack of the Western Veil (Caldwell 34), fine-scale scatter dropped by 40% in a fixed sky patch. Compare the grain surrounding the remnant and the thin filaments of its shell.',
   },
 ]
-const sharpenExamples = [
+const sharpenExamples: Example[] = [
   {
-    id: 'm45', title: 'Pleiades', target: 'the Pleiades', views: sharpenViews,
+    id: 'm45', title: 'Pleiades', views: sharpenViews,
     description: 'In this RGB Pleiades stack (M45), the median full width at half maximum of 49 matched, unsaturated stars fell from 4.33 to 2.97 pixels. The close views show smaller stars and the reflection nebulosity.',
   },
   {
-    id: 'elephant', title: 'Elephant’s Trunk', target: 'the Elephant’s Trunk',
-    views: [fullField, { title: 'Trunk detail', origin: '40% 51%', zoom: 2 },
-      { title: 'Stars and emission', origin: '84% 18%', zoom: 2 }],
-    description: 'The Elephant’s Trunk (IC 1396A) is an independent Hα stack. Compare the dust column’s silhouette and nearby star profiles at the same stretch.',
+    id: 'elephant-c925', title: 'Elephant’s Trunk',
+    views: [fullField, { title: 'Trunk detail', origin: '15% 53%', zoom: 2 },
+      { title: 'Stars and emission', origin: '72% 57%', zoom: 2 }],
+    description: 'This C925 Hα stack of the Elephant’s Trunk (IC 1396A) integrates 306 exposures totaling 25.5 hours. Compare the rim of the dust column and the nearby stars.',
   },
 ]
-const starRemovalExamples = [
+const starRemovalExamples: Example[] = [
   {
-    id: 'crescent', title: 'Crescent Nebula', views: starRemovalViews,
-    original: 'A calibrated Hα stack of the Crescent Nebula with its surrounding star field.',
-    starless: 'The nebula’s bright rim and interior filaments remain visible after star removal. Some faint stellar points remain.',
+    id: 'crescent-layer', title: 'Crescent Nebula', views: starRemovalViews,
+    layerDescriptions: {
+      starless: 'The bright rim and interior filaments remain visible. Some faint stellar points remain.',
+    },
     description: 'The Crescent Nebula (NGC 6888) uses a processed Hα master from the PSF Guard archive and 30,513 candidate positions from Gaia DR4 G≤20.',
   },
   {
-    id: 'soul', title: 'Soul Nebula',
+    id: 'soul-layer', title: 'Soul Nebula',
     views: [fullField, { title: 'Dark lanes', origin: '45% 59%', zoom: 2 },
       { title: 'Bright emission', origin: '85% 18%', zoom: 2 }],
-    original: 'A calibrated Hα stack of the Heart of the Soul Nebula from PSF Guard.',
-    starless: 'The ridges of emission and dark clouds remain visible after removal of the fitted stars.',
+    layerDescriptions: {
+      starless: 'The ridges of emission and dark clouds remain visible after removal of the fitted stars.',
+    },
     description: 'The Heart of the Soul Nebula uses a separate Hα master from the PSF Guard archive and 13,321 candidate positions from Gaia DR4 G≤20.',
   },
 ]
 
-const layers = [
-  { id: 'original', title: 'Original' },
-  { id: 'starless', title: 'Starless' },
-  { id: 'stars', title: 'Stars' },
-  { id: 'spikes', title: 'Diffraction spikes' },
-] as const
+const original = { id: 'original', title: 'Original' }
+const denoised = { id: 'denoised', title: 'Denoised' }
+const sharpened = { id: 'sharpened', title: 'Sharpened' }
+const starless = { id: 'starless', title: 'Starless' }
+const starLayers: Layer[] = [
+  { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
+  { id: 'spikes', title: 'Diffraction spikes', description: 'The diffraction spikes are shown with their own stretch.' },
+]
 
-function ExamplePicker({ name, examples, value, onChange }: {
-  name: string
-  examples: { id: string; title: string }[]
+function ModelPicker({ label, options, value, onChange }: {
+  label: string
+  options: { title: string }[]
   value: number
   onChange: (index: number) => void
 }) {
-  return <div className="model-example-buttons" role="group" aria-label={`${name} examples`}>
-    {examples.map((example, index) => <button key={example.id} type="button" aria-pressed={value === index}
-      onClick={() => onChange(index)}>{example.title}</button>)}
-  </div>
-}
-
-function ExampleViewPicker({ target, views, value, onChange }: {
-  target: string
-  views: ExampleView[]
-  value: number
-  onChange: (index: number) => void
-}) {
-  return <label className="model-view-picker">
-    View
-    <select aria-label={`Choose a view of ${target}`} value={value}
-      onChange={event => onChange(Number(event.currentTarget.value))}>
-      {views.map((view, index) => <option key={view.title} value={index}>{view.title}</option>)}
+  return <label className="model-picker">
+    <span>{label}</span>
+    <select value={value} onChange={event => onChange(Number(event.currentTarget.value))}>
+      {options.map((option, index) => <option key={option.title} value={index}>{option.title}</option>)}
     </select>
   </label>
 }
 
-function Comparison({ target, result, before, after, views }: {
-  target: string
-  result: string
-  before: string
-  after: string
-  views: ExampleView[]
-}) {
-  const [split, setSplit] = useState(50)
-  const [viewIndex, setViewIndex] = useState(0)
-  const view = views[viewIndex] ?? fullField
-  const framing = { transform: `scale(${view.zoom})`, transformOrigin: view.origin }
-  return <div className="model-comparison">
-    <ExampleViewPicker target={target} views={views} value={viewIndex} onChange={setViewIndex} />
-    <div className="model-image-viewport">
-      <img src={before} alt={`${target}, original`} width="900" height="600" loading="lazy" style={framing} />
-      <div className="model-comparison-overlay" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
-        <img src={after} alt={`${target}, ${result.toLowerCase()}`} width="900" height="600" loading="lazy" style={framing} />
-      </div>
-      <span className="model-comparison-divider" style={{ left: `${split}%` }} aria-hidden="true" />
-    </div>
-    <div className="model-comparison-control">
-      <span>Original</span>
-      <input type="range" min="0" max="100" value={split}
-        aria-label={`Compare original and ${result.toLowerCase()} views of ${target}`}
-        aria-valuetext={`${split}% original, ${100 - split}% ${result.toLowerCase()}`}
-        onChange={event => setSplit(Number(event.currentTarget.value))} />
-      <span>{result}</span>
-    </div>
-  </div>
+function ExampleImage({ example, layer, view }: { example: Example; layer: Layer; view: ExampleView }) {
+  return <img src={`${exampleRoot}/${example.id}-${layer.id}.webp`}
+    alt={`${example.title}, ${layer.title.toLowerCase()}`}
+    width="900" height="600" loading="lazy"
+    style={{ transform: `scale(${view.zoom})`, transformOrigin: view.origin }} />
 }
 
-function LayerPreview({ example }: { example: (typeof starRemovalExamples)[number] }) {
-  const [selection, setSelection] = useState<(typeof layers)[number]['id']>('starless')
+function ModelGallery({ examples, result, extraLayers = [] }: {
+  examples: Example[]
+  result: Layer
+  extraLayers?: Layer[]
+}) {
+  const [exampleIndex, setExampleIndex] = useState(0)
   const [viewIndex, setViewIndex] = useState(0)
-  const selected = layers.find(layer => layer.id === selection) ?? layers[0]
-  const view = example.views[viewIndex] ?? fullField
-  const descriptions = {
-    original: example.original,
-    starless: example.starless,
-    stars: 'Stellar cores and wings, together with the halo signal moved out of the starless image.',
-    spikes: 'The small amount of signal assigned to diffraction spikes is shown with its own stretch.',
+  const [displayIndex, setDisplayIndex] = useState(0)
+  const [split, setSplit] = useState(50)
+  const example = examples[exampleIndex]
+  const view = example.views[viewIndex]
+  const displays: Layer[] = [{ id: 'compare', title: 'Compare' }, original, result, ...extraLayers]
+  const display = displays[displayIndex]
+  const comparing = display.id === 'compare'
+  const resultName = result.title.toLowerCase()
+  const note = example.layerDescriptions?.[comparing ? result.id : display.id] ?? display.description
+
+  function changeExample(index: number) {
+    setExampleIndex(index)
+    setViewIndex(0)
+    setSplit(50)
   }
-  return <figure className="model-layer-preview">
-    <ExampleViewPicker target={`the ${example.title}`} views={example.views} value={viewIndex} onChange={setViewIndex} />
-    <div className="model-layer-buttons" role="group" aria-label={`${example.title} layers`}>
-      {layers.map(layer => <button key={layer.id} type="button" aria-pressed={selection === layer.id}
-        onClick={() => setSelection(layer.id)}>{layer.title}</button>)}
+
+  return <figure className="model-gallery">
+    <div className="model-picker-row">
+      <ModelPicker label="Example" options={examples} value={exampleIndex} onChange={changeExample} />
+      <ModelPicker label="Framing" options={example.views} value={viewIndex} onChange={setViewIndex} />
+      <ModelPicker label="Display" options={displays} value={displayIndex} onChange={setDisplayIndex} />
     </div>
     <div className="model-image-viewport">
-      <img src={`${exampleRoot}/${example.id}-layer-${selected.id}.webp`} alt={`${example.title}, ${selected.title.toLowerCase()} layer`}
-        width="1620" height="1080" loading="lazy" style={{ transform: `scale(${view.zoom})`, transformOrigin: view.origin }} />
+      {comparing ? <>
+        <ExampleImage example={example} layer={original} view={view} />
+        <div className="model-comparison-overlay" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
+          <ExampleImage example={example} layer={result} view={view} />
+        </div>
+        {split > 0 && split < 100 && <span className="model-comparison-divider" style={{ left: `${split}%` }} />}
+        {split >= 38 && <span className="model-image-label model-result-label" aria-hidden="true">{result.title}</span>}
+        {split <= 62 && <span className="model-image-label model-original-label" aria-hidden="true">Original</span>}
+      </> : <>
+        <ExampleImage example={example} layer={display} view={view} />
+        <span className="model-image-label model-result-label" aria-hidden="true">{display.title}</span>
+      </>}
     </div>
-    <figcaption aria-live="polite">{descriptions[selected.id]}</figcaption>
+    {comparing && <div className="model-comparison-control">
+      <span className="model-comparison-amount" aria-hidden="true">
+        <span>{result.title}</span><span>{split}%</span>
+      </span>
+      <input type="range" min="0" max="100" value={split}
+        aria-label={`Compare original and ${resultName} views of ${example.title}`}
+        aria-valuetext={`${100 - split}% original, ${split}% ${resultName}`}
+        onChange={event => setSplit(Number(event.currentTarget.value))} />
+    </div>}
+    <figcaption>
+      <p>{example.description}</p>
+      {note && <p>{note}</p>}
+    </figcaption>
   </figure>
 }
 
 export function ModelReferencesPage() {
-  const [denoiseIndex, setDenoiseIndex] = useState(0)
-  const [sharpenIndex, setSharpenIndex] = useState(0)
-  const [starRemovalIndex, setStarRemovalIndex] = useState(0)
-  const denoise = denoiseExamples[denoiseIndex]
-  const sharpen = sharpenExamples[sharpenIndex]
-  const starRemoval = starRemovalExamples[starRemovalIndex]
   return <main className="sources-page models-page">
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
       <p className="intro">Compare three Seiza models for linear FITS and XISF images. Each model has two examples from independent stacks, with a wider field and close views.</p>
-      <p>Images from the Seiza imaging archive, processed with Seiza 0.72.5 on CPU.</p>
+      <p>The original and processed sides share the same stretch. Examples were processed with Seiza 0.72.5 on CPU.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
         <a href="#ai-sharpen">Sharpen</a>
@@ -175,12 +178,9 @@ export function ModelReferencesPage() {
         <h2 id="ai-denoise">Denoise</h2>
         <p className="model-name"><code>noise-v1-d33</code></p>
         <p>Adjust fine grain and broader mottling independently. Start with a calibrated linear stack and inspect the background and faint structure at the same stretch.</p>
-        <ExamplePicker name="Denoise" examples={denoiseExamples} value={denoiseIndex} onChange={setDenoiseIndex} />
-        <p>{denoise.description}</p>
         <pre><code>{'seiza model denoise stack.fits -o clean.fits \\\n  --high-amount 0.45 --low-amount 0.25'}</code></pre>
       </div>
-      <Comparison key={denoise.id} target={denoise.target} result="Denoised" views={denoise.views}
-        before={`${exampleRoot}/${denoise.id}-original.webp`} after={`${exampleRoot}/${denoise.id}-denoised.webp`} />
+      <ModelGallery examples={denoiseExamples} result={denoised} />
     </section>
 
     <section className="source-section model-section" aria-labelledby="ai-sharpen">
@@ -188,12 +188,9 @@ export function ModelReferencesPage() {
         <h2 id="ai-sharpen">Sharpen</h2>
         <p className="model-name"><code>sharpen-v1-s102</code></p>
         <p>The model measures star profiles across the image. Set separate target widths for stars and other structure. A smaller fraction asks for more sharpening. Run it while the linear image still has stars to measure.</p>
-        <ExamplePicker name="Sharpen" examples={sharpenExamples} value={sharpenIndex} onChange={setSharpenIndex} />
-        <p>{sharpen.description}</p>
         <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.50 --rest 0.45 --rolloff 1'}</code></pre>
       </div>
-      <Comparison key={sharpen.id} target={sharpen.target} result="Sharpened" views={sharpen.views}
-        before={`${exampleRoot}/${sharpen.id}-original.webp`} after={`${exampleRoot}/${sharpen.id}-sharpened.webp`} />
+      <ModelGallery examples={sharpenExamples} result={sharpened} />
     </section>
 
     <section className="source-section model-section" aria-labelledby="star-removal">
@@ -201,13 +198,11 @@ export function ModelReferencesPage() {
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
         <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
-        <ExamplePicker name="Star Removal" examples={starRemovalExamples} value={starRemovalIndex} onChange={setStarRemovalIndex} />
-        <p>{starRemoval.description} The original and starless views share the same stretch at every framing.</p>
         <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --data data/stars-deep-dr4-gaia20.bin \\\n  --stars-output stars.fits --spikes-output spikes.fits \\\n  --halos-kept 0.10 --galaxies-kept 1'}</code></pre>
         <p>Choose the Gaia DR4 Solver G≤20 set in Seiza Desktop’s catalog settings. With the CLI, pass the deeper catalog file explicitly with <code>--data</code>.</p>
         <p>In galaxy fields, <code>--galaxies-kept 1</code> keeps galaxy light in the starless image. To extract some of it as a fourth layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
       </div>
-      <LayerPreview key={starRemoval.id} example={starRemoval} />
+      <ModelGallery examples={starRemovalExamples} result={starless} extraLayers={starLayers} />
     </section>
 
     <section className="source-section model-run" aria-labelledby="run-models">
