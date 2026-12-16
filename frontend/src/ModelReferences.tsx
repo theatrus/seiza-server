@@ -16,13 +16,10 @@ type Example = {
   layers?: Layer[]
 }
 const fullField = { title: 'Wide field', origin: 'center', zoom: 1 }
-const denoiseViews = [fullField,
-  { title: 'Emission filaments', origin: '80% 77%', zoom: 2 },
-  { title: 'Background grain', origin: '7% 82%', zoom: 2 },
-]
-const sharpenViews = [fullField,
+const sharpenViews = [
   { title: 'Reflection nebulosity', origin: '48% 82%', zoom: 2 },
   { title: 'Fainter stars', origin: '95% 10%', zoom: 2 },
+  fullField,
 ]
 const starRemovalViews = [fullField,
   { title: 'Crescent rim', origin: '32% 41%', zoom: 2 },
@@ -31,26 +28,28 @@ const starRemovalViews = [fullField,
 
 const denoiseExamples: Example[] = [
   {
-    id: 'sh2-230', title: 'Flaming Star field', views: denoiseViews,
-    description: 'In this Hα stack of the Flaming Star field (Sh2-230), fine-scale scatter in a fixed sky patch fell from 13.5 to 7.6 sample units. Inspect the emission filaments at the same stretch.',
+    id: 'flame-single', title: 'Flaming Star field',
+    views: [{ title: 'Emission filaments', origin: '51% 32%', zoom: 2 },
+      { title: 'Background grain', origin: '12% 68%', zoom: 2 }, fullField],
+    description: 'One 300-second Hα exposure of the Flaming Star field (Sh2-230). Follow the bright filaments into the faint emission below them.',
   },
   {
-    id: 'veil', title: 'Western Veil',
-    views: [fullField, { title: 'Bright filament', origin: '40% 18%', zoom: 2 },
-      { title: 'Faint background', origin: '86% 82%', zoom: 2 }],
-    description: 'In this Hα stack of the Western Veil (Caldwell 34), fine-scale scatter dropped by 40% in a fixed sky patch. Compare the grain surrounding the remnant and the thin filaments of its shell.',
+    id: 'veil-single', title: 'Western Veil',
+    views: [{ title: 'Bright filament', origin: '50% 15%', zoom: 2 },
+      { title: 'Faint background', origin: '85% 71%', zoom: 2 }, fullField],
+    description: 'One 300-second Hα exposure of the Western Veil. Look for the fine strands along the edge of the shock front.',
   },
   {
-    id: 'iris-rgb', title: 'Iris Nebula',
-    views: [fullField, { title: 'Reflection core', origin: '48% 51%', zoom: 2 },
-      { title: 'Dust and sky', origin: '12% 81%', zoom: 2 }],
-    description: 'The Ultracat131 RGB stack shows the Iris Nebula’s blue reflection core and surrounding brown dust. Check the color and fine grain in the faint dust.',
+    id: 'iris-single', title: 'Iris Nebula',
+    views: [{ title: 'Reflection core', origin: '45% 46%', zoom: 2 },
+      { title: 'Dust and sky', origin: '15% 68%', zoom: 2 }, fullField],
+    description: 'One 300-second luminance exposure of the Iris Nebula from the Ultracat131. Trace the dark lanes across the bright core and compare the grain in the surrounding dust.',
   },
   {
-    id: 'g132', title: 'SNR G132',
-    views: [fullField, { title: 'Bright filaments', origin: '42% 46%', zoom: 2 },
-      { title: 'Faint shell', origin: '73% 66%', zoom: 2 }],
-    description: 'A four-exposure O III stack of the G132 supernova remnant from the held-out telescope. Inspect the grain around the line-emitting filaments.',
+    id: 'ic1795-single', title: 'IC 1795',
+    views: [{ title: 'Bright knot', origin: '66% 8%', zoom: 2 },
+      { title: 'Dark lane', origin: '39% 43%', zoom: 2 }, fullField],
+    description: 'One 600-second O III exposure of IC 1795 from the Ultracat131. Compare the faint emission with the grain in the surrounding sky.',
   },
 ]
 const sharpenExamples: Example[] = [
@@ -60,26 +59,26 @@ const sharpenExamples: Example[] = [
   },
   {
     id: 'elephant-c925', title: 'Elephant’s Trunk',
-    views: [fullField, { title: 'Trunk detail', origin: '15% 53%', zoom: 2 },
-      { title: 'Stars and emission', origin: '72% 57%', zoom: 2 }],
+    views: [{ title: 'Trunk detail', origin: '15% 53%', zoom: 2 },
+      { title: 'Stars and emission', origin: '72% 57%', zoom: 2 }, fullField],
     description: 'This C925 Hα stack of the Elephant’s Trunk (IC 1396A) integrates 306 exposures totaling 25.5 hours. Compare the rim of the dust column and the nearby stars.',
   },
   {
     id: 'ngc6820', title: 'NGC 6820',
-    views: [fullField, { title: 'Pillar and rim', origin: '47% 50%', zoom: 2 },
-      { title: 'Dust ridges', origin: '80% 75%', zoom: 2 }],
+    views: [{ title: 'Pillar and rim', origin: '47% 50%', zoom: 2 },
+      { title: 'Dust ridges', origin: '80% 75%', zoom: 2 }, fullField],
     description: 'A C925 Hα stack of NGC 6820 from the trainer’s validation set. Compare the narrow rim of the dark pillar and nearby stellar profiles.',
   },
   {
     id: 'california', title: 'California Nebula',
-    views: [fullField, { title: 'Emission ridge', origin: '48% 35%', zoom: 2 },
-      { title: 'Dark globules', origin: '75% 67%', zoom: 2 }],
+    views: [{ title: 'Emission ridge', origin: '48% 35%', zoom: 2 },
+      { title: 'Dark globules', origin: '75% 67%', zoom: 2 }, fullField],
     description: 'An Ultracat Hα stack of the California Nebula (NGC 1499) from a night used in training. The close views show a bright emission ridge and the small dust structures around it.',
   },
   {
     id: 'cocoon', title: 'Cocoon Nebula',
-    views: [fullField, { title: 'Bright core', origin: '50% 47%', zoom: 2 },
-      { title: 'Dust boundary', origin: '31% 69%', zoom: 2 }],
+    views: [{ title: 'Bright core', origin: '50% 47%', zoom: 2 },
+      { title: 'Dust boundary', origin: '31% 69%', zoom: 2 }, fullField],
     description: 'This C925 stack of the Cocoon Nebula (IC 5146) combines S II, Hα, and O III in false color. Compare the stars and dark ridges running through the emission.',
   },
 ]
@@ -113,14 +112,14 @@ const starRemovalExamples: Example[] = [
     description: 'This Askar 107PHQ Hα stack of the Bubble Nebula (NGC 7635) shows its shell and surrounding emission. The run uses Gaia DR4 G≤20.',
   },
   {
-    id: 'deer-lick', title: 'Deer Lick Group',
-    views: [fullField, { title: 'NGC 7331', origin: '85% 42%', zoom: 2 },
-      { title: 'Background galaxies', origin: '14% 50%', zoom: 1.2 }],
-    description: 'This C925 luminance stack shows NGC 7331 and its small apparent neighbors. The starless result keeps the galaxies in place.',
+    id: 'deer-lick-askar', title: 'Deer Lick Group',
+    views: [fullField, { title: 'NGC 7331', origin: '50% 65%', zoom: 2 },
+      { title: 'Background galaxies', origin: '50% 10%', zoom: 2 }],
+    description: 'This Askar 107PHQ luminance stack shows NGC 7331 and four smaller galaxies above it. Starless keeps the galaxies. Some stars projected onto the spiral remain visible.',
     layers: [{
       id: 'galaxies',
       title: 'Galaxies',
-      description: 'The extracted layer shows NGC 7335, 7336, 7337, and 7340 at their cataloged positions. This layer uses its own stretch. The larger NGC 7331 is visible in the Starless view.',
+      description: 'The extracted layer includes NGC 7331 and its four apparent neighbors NGC 7335, 7336, 7337, and 7340. It uses its own stretch. Fainter uncataloged galaxies can be missed.',
     }],
   },
 ]
@@ -224,8 +223,8 @@ export function ModelReferencesPage() {
   return <main className="sources-page models-page">
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
-      <p className="intro">Compare three Seiza models on {exampleCount} independent nebula, star-field, and galaxy stacks.</p>
-      <p>Each original and processed pair shares a display stretch. Color examples use the curve on luminance. The Iris, Cocoon, and Soul composites use the same Seiza compositor as PSF Studio. <a href={trainerStretch}>See the Seiza trainer’s midtones stretch</a>.</p>
+      <p className="intro">Compare three Seiza models on {exampleCount} real images, from single exposures to deep stacks.</p>
+      <p>Each original and processed pair shares a display stretch. Color examples use the curve on luminance. The Cocoon and Soul composites use the same Seiza compositor as PSF Studio. <a href={trainerStretch}>See the Seiza trainer’s midtones stretch</a>.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
         <a href="#ai-sharpen">Sharpen</a>
@@ -238,11 +237,11 @@ export function ModelReferencesPage() {
       <div className="model-example-copy">
         <h2 id="ai-denoise">Denoise</h2>
         <p className="model-name"><code>noise-v1-d33</code></p>
-        <p>Adjust fine grain and broader mottling independently. Start with a calibrated linear stack and inspect the background and faint structure at the same stretch.</p>
+        <p>Each comparison starts with a single calibrated exposure. Move the slider across the fine detail to see how much grain the model removes. High controls fine grain and Low controls broader mottling.</p>
       </div>
       <ModelGallery examples={denoiseExamples} result={denoised} />
       <div className="model-example-copy model-example-instructions">
-        <pre><code>{'seiza model denoise stack.fits -o clean.fits \\\n  --high-amount 0.45 --low-amount 0.25'}</code></pre>
+        <pre><code>{'seiza model denoise single.fits -o clean.fits \\\n  --high-amount 0.75 --low-amount 0.35'}</code></pre>
       </div>
     </section>
 
