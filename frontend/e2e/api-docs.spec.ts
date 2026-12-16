@@ -126,6 +126,8 @@ test('documents the three models and displays their real-image results', async (
   await expect(page.getByRole('link', { name: 'See the Seiza trainer’s midtones stretch' })).toBeVisible()
   const denoise = page.getByRole('region', { name: 'Denoise', exact: true })
   await expect(denoise.getByText('noise-v1-d33', { exact: true })).toBeVisible()
+  await expect(choice(denoise, 'Framing', 'Emission filaments')).toHaveAttribute('aria-pressed', 'true')
+  await expect(denoise.locator('pre')).toContainText('--high-amount 0.75 --low-amount 0.35')
   const comparison = denoise.getByRole('slider', { name: 'Compare original and denoised views of Flaming Star field' })
   const overlay = denoise.locator('.model-comparison-overlay')
   const labels = denoise.locator('.model-image-label')
@@ -141,15 +143,17 @@ test('documents the three models and displays their real-image results', async (
   await expect(comparison).toHaveAttribute('aria-valuetext', '0% original, 100% denoised')
   await expect(overlay).toHaveCSS('clip-path', 'inset(0px 0% 0px 0px)')
   await expect(labels).toHaveText(['Denoised'])
-  await expect(denoise.getByRole('img', { name: 'Flaming Star field, denoised' })).toHaveJSProperty('naturalWidth', 900)
+  await expect(denoise.getByRole('img', { name: 'Flaming Star field, denoised' })).toHaveJSProperty('naturalWidth', 1200)
+  await choice(denoise, 'Framing', 'Wide field').click()
+  await expect(choice(denoise, 'Framing', 'Wide field')).toHaveAttribute('aria-pressed', 'true')
   await choice(denoise, 'Framing', 'Background grain').click()
   await expect(denoise.getByRole('img', { name: 'Flaming Star field, original' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await expect(denoise.getByRole('img', { name: 'Flaming Star field, denoised' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await choice(denoise, 'Example', 'Western Veil').click()
-  await expect(choice(denoise, 'Framing', 'Wide field')).toHaveAttribute('aria-pressed', 'true')
+  await expect(choice(denoise, 'Framing', 'Bright filament')).toHaveAttribute('aria-pressed', 'true')
   await expect(denoise.getByRole('slider')).toHaveAttribute('aria-valuetext', '50% original, 50% denoised')
-  await expect(denoise.getByRole('img', { name: 'Western Veil, original' })).toHaveJSProperty('naturalWidth', 1440)
-  await expect(denoise.getByRole('img', { name: 'Western Veil, denoised' })).toHaveJSProperty('naturalWidth', 1440)
+  await expect(denoise.getByRole('img', { name: 'Western Veil, original' })).toHaveJSProperty('naturalWidth', 1200)
+  await expect(denoise.getByRole('img', { name: 'Western Veil, denoised' })).toHaveJSProperty('naturalWidth', 1200)
   await choice(denoise, 'Display', 'Original').click()
   await expect(denoise.getByRole('img')).toHaveAttribute('alt', 'Western Veil, original')
   await choice(denoise, 'Display', 'Denoised').click()
@@ -159,12 +163,14 @@ test('documents the three models and displays their real-image results', async (
   await expect(sharpen.getByText('sharpen-v1-s102', { exact: true })).toBeVisible()
   await expect(sharpen.locator('pre')).toContainText('seiza model install sharpen-v1-s102')
   const sharpened = sharpen.getByRole('img', { name: 'Pleiades, sharpened' })
+  await expect(choice(sharpen, 'Framing', 'Reflection nebulosity')).toHaveAttribute('aria-pressed', 'true')
   await sharpened.scrollIntoViewIfNeeded()
   await expect(sharpened).toHaveJSProperty('naturalWidth', 1440)
   await expect(sharpen.locator('pre')).toContainText('--stars 0.50 --rest 0.45')
   await choice(sharpen, 'Framing', 'Fainter stars').click()
   await expect(sharpened).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await choice(sharpen, 'Example', 'Elephant’s Trunk').click()
+  await expect(choice(sharpen, 'Framing', 'Trunk detail')).toHaveAttribute('aria-pressed', 'true')
   await expect(sharpen.locator('figcaption')).toContainText('C925 Hα stack')
   for (const layer of ['original', 'sharpened']) {
     const image = sharpen.getByRole('img', { name: `Elephant’s Trunk, ${layer}` })
@@ -196,7 +202,7 @@ test('documents the three models and displays their real-image results', async (
     await expect(starRemoval.getByRole('img', { name: `Soul Nebula, ${name.toLowerCase()}` })).toHaveJSProperty('naturalWidth', 1620)
   }
   for (const [section, targets, result] of [
-    [denoise, ['Iris Nebula', 'SNR G132'], 'denoised'],
+    [denoise, ['Iris Nebula', 'IC 1795'], 'denoised'],
     [sharpen, ['NGC 6820', 'California Nebula', 'Cocoon Nebula'], 'sharpened'],
     [starRemoval, ['North America Nebula', 'Bubble Nebula', 'Deer Lick Group'], 'starless'],
   ] as const) {
@@ -206,6 +212,7 @@ test('documents the three models and displays their real-image results', async (
       await expect(choice(section, 'Example', target)).toHaveAttribute('aria-pressed', 'true')
       for (const layer of ['original', result]) {
         const image = section.getByRole('img', { name: `${target}, ${layer}` })
+        await expect(image).toHaveCSS('transform', section === starRemoval ? 'matrix(1, 0, 0, 1, 0, 0)' : 'matrix(2, 0, 0, 2, 0, 0)')
         await image.scrollIntoViewIfNeeded()
         await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
       }
@@ -216,8 +223,8 @@ test('documents the three models and displays their real-image results', async (
   await choice(starRemoval, 'Display', 'Galaxies').click()
   const galaxies = starRemoval.getByRole('img', { name: 'Deer Lick Group, galaxies' })
   await galaxies.scrollIntoViewIfNeeded()
-  await expect(galaxies).toHaveJSProperty('naturalWidth', 1620)
-  await expect(galaxies).toHaveCSS('transform', 'matrix(1.2, 0, 0, 1.2, 0, 0)')
+  await expect(galaxies).toHaveJSProperty('naturalWidth', 1440)
+  await expect(galaxies).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await expect(starRemoval.locator('figcaption')).toContainText('NGC 7335, 7336, 7337, and 7340')
   await choice(starRemoval, 'Example', 'Crescent Nebula').click()
   await expect(choice(starRemoval, 'Display', 'Compare')).toHaveAttribute('aria-pressed', 'true')
