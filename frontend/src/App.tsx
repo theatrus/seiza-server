@@ -6,7 +6,7 @@ import { AstroOverlay, OverlayControls } from './AstroOverlay'
 import { SkyPointer } from './SkyPointer'
 import { useImageZoom, type ImageZoom } from './useImageZoom'
 import { DataSourcesPage } from './DataSources'
-import { ModelReferencesPage } from './ModelReferences'
+import { ModelReferencesPage, ModelSpotlight } from './ModelReferences'
 import { DesktopReleaseNotesPage } from './DesktopReleases'
 import type { OverlayLayers } from './AstroOverlay'
 import { labelFontSize, type SuggestedDeepSkyCatalogId as DeepSkyCatalogId } from '@seiza/astro-overlay'
@@ -500,6 +500,8 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
         </article>
       </div>
     </section>
+
+    <ModelSpotlight />
 
     <section className="about-card parallax-card" id="parallax-video" aria-labelledby="parallax-heading">
       <div>

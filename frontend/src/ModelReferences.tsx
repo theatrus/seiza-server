@@ -52,6 +52,13 @@ const denoiseExamples: Example[] = [
     description: 'One 600-second O III exposure of IC 1795 from the Ultracat131. Compare the faint emission with the grain in the surrounding sky.',
   },
 ]
+const tulip: Example = {
+  id: 'tulip-hso', title: 'Tulip Nebula',
+  views: [{ title: 'Branching dust lanes', origin: '60% 65%', zoom: 2 },
+    { title: 'Bright rim', origin: '27% 91%', zoom: 2 }, fullField],
+  description: 'This Askar 107PHQ view of the Tulip Nebula (Sh2-101) maps Hα, S II, and O III to red, green, and blue. Follow the branching dust lanes across the glowing rim, then compare the small stars beside them.',
+}
+
 const sharpenExamples: Example[] = [
   {
     id: 'm45', title: 'Pleiades', views: sharpenViews,
@@ -75,12 +82,7 @@ const sharpenExamples: Example[] = [
       { title: 'Dark globules', origin: '75% 67%', zoom: 2 }, fullField],
     description: 'An Ultracat Hα stack of the California Nebula (NGC 1499) from a night used in training. The close views show a bright emission ridge and the small dust structures around it.',
   },
-  {
-    id: 'tulip-hso', title: 'Tulip Nebula',
-    views: [{ title: 'Branching dust lanes', origin: '60% 65%', zoom: 2 },
-      { title: 'Bright rim', origin: '27% 91%', zoom: 2 }, fullField],
-    description: 'This Askar 107PHQ view of the Tulip Nebula (Sh2-101) maps Hα, S II, and O III to red, green, and blue. Follow the branching dust lanes across the glowing rim, then compare the small stars beside them.',
-  },
+  tulip,
 ]
 const starRemovalExamples: Example[] = [
   {
@@ -156,34 +158,17 @@ function ExampleImage({ example, layer, view }: { example: Example; layer: Layer
     style={{ transform: `scale(${view.zoom})`, transformOrigin: view.origin }} />
 }
 
-function ModelGallery({ examples, result, extraLayers = [] }: {
-  examples: Example[]
+function Comparison({ example, view, result, display, split, setSplit }: {
+  example: Example
+  view: ExampleView
   result: Layer
-  extraLayers?: Layer[]
+  display: Layer
+  split: number
+  setSplit: (value: number) => void
 }) {
-  const [exampleIndex, setExampleIndex] = useState(0)
-  const [viewIndex, setViewIndex] = useState(0)
-  const [displayIndex, setDisplayIndex] = useState(0)
-  const [split, setSplit] = useState(50)
-  const example = examples[exampleIndex]
-  const view = example.views[viewIndex]
-  const sharedDisplays: Layer[] = [compare, original, result, ...extraLayers]
-  const displays = [...sharedDisplays, ...(example.layers ?? [])]
-  const display = displays[displayIndex]
   const comparing = display.id === 'compare'
   const resultName = result.title.toLowerCase()
-  const note = example.layerDescriptions?.[comparing ? result.id : display.id] ?? display.description
-
-  function changeExample(index: number) {
-    if (index === exampleIndex) return
-    setExampleIndex(index)
-    setViewIndex(0)
-    setSplit(50)
-    if (displayIndex >= sharedDisplays.length) setDisplayIndex(0)
-  }
-
-  return <figure className="model-gallery">
-    <ModelChoices label="Example" options={examples} value={exampleIndex} onChange={changeExample} />
+  return <>
     <div className="model-image-viewport">
       {comparing ? <>
         <ExampleImage example={example} layer={original} view={view} />
@@ -207,6 +192,53 @@ function ModelGallery({ examples, result, extraLayers = [] }: {
         aria-valuetext={`${100 - split}% original, ${split}% ${resultName}`}
         onChange={event => setSplit(Number(event.currentTarget.value))} />
     </div>}
+  </>
+}
+
+export function ModelSpotlight() {
+  const [split, setSplit] = useState(50)
+  return <section className="story-grid model-spotlight" id="ai-models" aria-labelledby="models-heading">
+    <div className="about-copy">
+      <p className="eyebrow">SEIZA AI MODELS</p>
+      <h2 id="models-heading">Sharpen the Tulip Nebula.</h2>
+      <p>Move the slider across the small stars and branching dust lanes. Both views use the same stretch. Sharpen adjusts the stars and nebula separately.</p>
+      <p>In Seiza Desktop, you can also use Denoise to reduce grain or Star Removal to separate stars from the nebula. All three models run locally.</p>
+      <div className="text-links"><a href="/models">Compare all three models <span aria-hidden="true">→</span></a></div>
+    </div>
+    <figure className="model-gallery">
+      <Comparison example={tulip} view={tulip.views[0]} result={sharpened} display={compare} split={split} setSplit={setSplit} />
+      <figcaption>Tulip Nebula · Sh2-101 · Askar 107PHQ · Hα, S II and O III</figcaption>
+    </figure>
+  </section>
+}
+
+function ModelGallery({ examples, result, extraLayers = [] }: {
+  examples: Example[]
+  result: Layer
+  extraLayers?: Layer[]
+}) {
+  const [exampleIndex, setExampleIndex] = useState(0)
+  const [viewIndex, setViewIndex] = useState(0)
+  const [displayIndex, setDisplayIndex] = useState(0)
+  const [split, setSplit] = useState(50)
+  const example = examples[exampleIndex]
+  const view = example.views[viewIndex]
+  const sharedDisplays: Layer[] = [compare, original, result, ...extraLayers]
+  const displays = [...sharedDisplays, ...(example.layers ?? [])]
+  const display = displays[displayIndex]
+  const note = example.layerDescriptions?.[display.id === compare.id ? result.id : display.id] ?? display.description
+
+  function changeExample(index: number) {
+    if (index === exampleIndex) return
+    setExampleIndex(index)
+    setViewIndex(0)
+    setSplit(50)
+    if (displayIndex >= sharedDisplays.length) setDisplayIndex(0)
+  }
+
+  return <figure className="model-gallery">
+    <ModelChoices label="Example" options={examples} value={exampleIndex} onChange={changeExample} />
+    <Comparison example={example} view={view} result={result} display={display} split={split} setSplit={setSplit} />
     <div className="model-view-controls">
       <ModelChoices label="Framing" options={example.views} value={viewIndex} onChange={setViewIndex} />
       <ModelChoices label="Display" options={displays} value={displayIndex} onChange={setDisplayIndex} />
