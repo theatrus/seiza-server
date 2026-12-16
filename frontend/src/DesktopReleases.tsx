@@ -3,7 +3,7 @@ const macReleases = 'https://github.com/theatrus/seiza-mac/releases'
 
 const desktopFeatures = [
   ['Image viewing and folder review', 'Browse FITS, XISF, and common raster images with cached thumbnails, live stretches, headers, and image statistics.'],
-  ['Frame analysis', 'Measure star quality and sensor tilt. Run an HTML analysis report on an open collection to compare frames, noise, and integration depth.'],
+  ['Frame analysis', 'Measure star quality and sensor tilt. Review selected lights before stacking and choose which exposures to exclude. Run an HTML analysis report on an open collection to compare frames, noise, and integration depth.'],
   ['Plate solving and sky overlays', 'Solve locally, draw WCS grids and catalog labels, and export WCS. Choose a Gaia DR4 solver catalog and download offline parallax distances in Settings.'],
   ['Calibrated stacking and mosaics', 'Build or reuse calibration masters, stack a folder or watch it live, and combine expanded mosaics. Match backgrounds across overlapping panels and optionally correct broad edge gradients.'],
   ['Linear image processing', 'Reduce fine grain and broad mottling, sharpen stars and detail with separate controls, and split a starless image, stars, diffraction spikes, and galaxies into aligned FITS files.'],
@@ -19,6 +19,18 @@ export function DesktopFeatureList() {
 }
 
 const desktopReleases = [
+  {
+    version: '0.11.2',
+    headline: 'Review your lights before stacking',
+    date: '2026-12-16',
+    dateLabel: 'December 16, 2026',
+    notes: <>
+      <p>In <strong>Stack → Light Frames</strong>, select the raw exposures you want to compare and choose <strong>Review frame quality</strong>. Seiza puts flagged lights first. Check each warning alongside the star count, FWHM, brightness difference between the outer field and center, and comparison group size. Lights that could not be scored appear separately.</p>
+      <p>If the untagged lights share a filter, enter it as a fallback. With sky grouping enabled, Seiza uses solved panels to compare repeat pointings even when coordinates are missing. Solve a changed file again to refresh its panel assignment.</p>
+      <p>Check individual lights or choose <strong>Select flagged</strong>, then confirm which to exclude. Closing or canceling leaves your selection unchanged. Excluded files stay on disk. Choose <strong>Select All</strong> to restore the lights.</p>
+      <p>Both apps use Seiza Core and C ABI 0.72.8 with seiza-analysis 0.32.0 for frame review.</p>
+    </>,
+  },
   {
     version: '0.11.1',
     headline: 'Match panel backgrounds in expanded mosaics',

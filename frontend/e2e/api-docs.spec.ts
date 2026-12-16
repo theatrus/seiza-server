@@ -254,6 +254,11 @@ test('publishes desktop release notes and links to the shipped builds', async ({
   await expect(page).toHaveURL('/releases')
   await expect(page.getByRole('heading', { name: 'Seiza Desktop release notes', level: 1 })).toBeVisible()
 
+  const review = page.getByRole('region', { name: '0.11.2', exact: true })
+  await expect(review.getByText('Review frame quality', { exact: true })).toBeVisible()
+  await expect(review.getByRole('link', { name: 'Windows 0.11.2' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-win/releases/tag/v0.11.2')
+  await expect(review.getByRole('link', { name: 'macOS 0.11.2' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-mac/releases/tag/v0.11.2')
+
   const current = page.getByRole('region', { name: '0.11.1', exact: true })
   await expect(current.getByRole('heading', { name: 'Match panel backgrounds in expanded mosaics' })).toBeVisible()
   await expect(current.getByText('Correct broad edge gradients', { exact: true })).toBeVisible()
