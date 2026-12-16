@@ -860,6 +860,7 @@ pub fn router(state: AppState) -> Router {
         .route("/docs/api", get(get_frontend_document))
         .route("/data-sources", get(get_frontend_document))
         .route("/models", get(get_frontend_document))
+        .route("/releases", get(get_frontend_document))
         .route("/signin", get(get_frontend_document))
         .route("/account", get(get_frontend_document))
         .route("/solutions/{job_id}", get(get_solution_page));
@@ -3228,6 +3229,7 @@ mod tests {
             "/docs/api",
             "/data-sources",
             "/models",
+            "/releases",
             "/solutions/550e8400-e29b-41d4-a716-446655440000",
         ] {
             let response = app
@@ -3353,6 +3355,7 @@ mod tests {
             ("/docs/api", StatusCode::OK),
             ("/data-sources", StatusCode::OK),
             ("/models", StatusCode::OK),
+            ("/releases", StatusCode::OK),
             ("/signin", StatusCode::OK),
             ("/account", StatusCode::OK),
             (
