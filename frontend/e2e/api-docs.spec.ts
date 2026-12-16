@@ -203,7 +203,7 @@ test('documents the three models and displays their real-image results', async (
   }
   for (const [section, targets, result] of [
     [denoise, ['Iris Nebula', 'IC 1795'], 'denoised'],
-    [sharpen, ['NGC 6820', 'California Nebula', 'Cocoon Nebula'], 'sharpened'],
+    [sharpen, ['NGC 6820', 'California Nebula', 'Tulip Nebula'], 'sharpened'],
     [starRemoval, ['North America Nebula', 'Bubble Nebula', 'Deer Lick Group'], 'starless'],
   ] as const) {
     await choice(section, 'Display', 'Compare').click()
