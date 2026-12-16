@@ -76,10 +76,10 @@ const sharpenExamples: Example[] = [
     description: 'An Ultracat Hα stack of the California Nebula (NGC 1499) from a night used in training. The close views show a bright emission ridge and the small dust structures around it.',
   },
   {
-    id: 'cocoon', title: 'Cocoon Nebula',
-    views: [{ title: 'Bright core', origin: '50% 47%', zoom: 2 },
-      { title: 'Dust boundary', origin: '31% 69%', zoom: 2 }, fullField],
-    description: 'This C925 stack of the Cocoon Nebula (IC 5146) combines S II, Hα, and O III in false color. Compare the stars and dark ridges running through the emission.',
+    id: 'tulip-hso', title: 'Tulip Nebula',
+    views: [{ title: 'Branching dust lanes', origin: '60% 65%', zoom: 2 },
+      { title: 'Bright rim', origin: '27% 91%', zoom: 2 }, fullField],
+    description: 'This Askar 107PHQ view of the Tulip Nebula (Sh2-101) maps Hα, S II, and O III to red, green, and blue. Follow the branching dust lanes across the glowing rim, then compare the small stars beside them.',
   },
 ]
 const starRemovalExamples: Example[] = [
@@ -224,7 +224,7 @@ export function ModelReferencesPage() {
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
       <p className="intro">Compare three Seiza models on {exampleCount} real images, from single exposures to deep stacks.</p>
-      <p>Each original and processed pair shares a display stretch. Color examples use the curve on luminance. The Cocoon and Soul composites use the same Seiza compositor as PSF Studio. <a href={trainerStretch}>See the Seiza trainer’s midtones stretch</a>.</p>
+      <p>Each original and processed pair shares a display stretch. Color examples use the curve on luminance. The Tulip and Soul composites use the same Seiza compositor as PSF Studio. <a href={trainerStretch}>See the Seiza trainer’s midtones stretch</a>.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
         <a href="#ai-sharpen">Sharpen</a>
