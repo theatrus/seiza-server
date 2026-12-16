@@ -114,6 +114,19 @@ test('links the data-source acknowledgments from the home hero and about section
   await expect(page.getByRole('link', { name: 'Data sources & acknowledgments' })).toHaveAttribute('href', '/data-sources')
 })
 
+test('compares the Tulip Nebula on the home page', async ({ page }) => {
+  await page.goto('/#ai-models')
+  const feature = page.getByRole('region', { name: 'Sharpen the Tulip Nebula.' })
+  const slider = feature.getByRole('slider')
+  await slider.scrollIntoViewIfNeeded()
+  for (const layer of ['original', 'sharpened']) {
+    await expect(feature.getByRole('img', { name: `Tulip Nebula, ${layer}` })).toHaveJSProperty('naturalWidth', 1800)
+  }
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveAttribute('aria-valuetext', '49% original, 51% sharpened')
+  await expect(feature.getByRole('link', { name: 'Compare all three models' })).toHaveAttribute('href', '/models')
+})
+
 test('documents the three models and displays their real-image results', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'AI model comparisons' }).click()

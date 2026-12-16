@@ -441,6 +441,8 @@ dd { margin: 0; color: #d8e6e8; font-family: ui-monospace, monospace; font-size:
 .model-example-copy .model-name { color: #e9c46a; font-size: .9rem; }
 .model-example-copy pre { padding: .9rem; border: 1px solid #31515b; background: #0a1b21; color: #c7e8ec; font-size: .79rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .model-gallery { grid-column: 2; grid-row: 1 / span 2; min-width: 0; margin: 0; border: 1px solid #31515b; background: #0a1b21; container-type: inline-size; }
+.model-spotlight { align-items: center; }
+.model-spotlight .model-gallery { grid-area: auto; }
 .model-choice-row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); align-items: baseline; gap: .4rem; padding: .7rem .85rem; }
 .model-choice-label { color: #b3ccd3; font-size: .78rem; font-weight: 700; }
 .model-choices { display: flex; flex-wrap: wrap; gap: .3rem; }
