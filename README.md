@@ -20,6 +20,25 @@ outbox. A queued request is accepted immediately, then a bounded solver worker
 reads it later. A slow blind solve therefore never ties up the HTTP handler or
 disappears on a process restart.
 
+## Seiza Desktop
+
+The [Windows](https://github.com/theatrus/seiza-win/releases/latest) and
+[macOS](https://github.com/theatrus/seiza-mac/releases/latest) apps browse
+FITS/XISF folders, measure stars and integration depth, plate-solve locally,
+and build calibrated folder stacks, live stacks, and expanded mosaics.
+Both offer overlap background matching and broad edge-gradient correction
+for mosaics, Color Tools, and editable parallax tours. The local AI tools
+denoise, sharpen, and save starless, stars, diffraction-spike, and galaxy
+layers as aligned linear FITS files.
+
+Windows requires Windows 11 24H2 or newer on x64. The macOS 15+ app is
+universal. Its AI tools run on Apple silicon. Install it from the signed DMG
+or with `brew install --cask theatrus/seiza/seiza-mac`.
+
+See the [desktop features](https://seiza.fyi/docs/api#desktop),
+[model comparisons](https://seiza.fyi/models), and
+[Seiza Desktop release notes](https://seiza.fyi/releases).
+
 ## Developer references
 
 The [Rustdoc](https://docs.rs/seiza/) covers the Rust solver. The

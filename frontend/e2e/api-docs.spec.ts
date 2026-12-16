@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { mockHealth } from './health'
 
 test.beforeEach(async ({ page }) => {
@@ -120,6 +120,10 @@ test('documents the three models and displays their real-image results', async (
 
   await expect(page).toHaveURL('/models')
   await expect(page.getByRole('heading', { name: 'Denoise, sharpen, and remove stars', level: 1 })).toBeVisible()
+  const choice = (region: Locator, group: string, name: string) =>
+    region.getByRole('group', { name: group, exact: true }).getByRole('button', { name, exact: true })
+  await expect(page.getByRole('combobox')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'See the Seiza trainer’s midtones stretch' })).toBeVisible()
   const denoise = page.getByRole('region', { name: 'Denoise', exact: true })
   await expect(denoise.getByText('noise-v1-d33', { exact: true })).toBeVisible()
   const comparison = denoise.getByRole('slider', { name: 'Compare original and denoised views of Flaming Star field' })
@@ -138,17 +142,17 @@ test('documents the three models and displays their real-image results', async (
   await expect(overlay).toHaveCSS('clip-path', 'inset(0px 0% 0px 0px)')
   await expect(labels).toHaveText(['Denoised'])
   await expect(denoise.getByRole('img', { name: 'Flaming Star field, denoised' })).toHaveJSProperty('naturalWidth', 900)
-  await denoise.getByRole('combobox', { name: 'Framing' }).selectOption({ label: 'Background grain' })
+  await choice(denoise, 'Framing', 'Background grain').click()
   await expect(denoise.getByRole('img', { name: 'Flaming Star field, original' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   await expect(denoise.getByRole('img', { name: 'Flaming Star field, denoised' })).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
-  await denoise.getByRole('combobox', { name: 'Example' }).selectOption({ label: 'Western Veil' })
-  await expect(denoise.getByRole('combobox', { name: 'Framing' })).toHaveValue('0')
+  await choice(denoise, 'Example', 'Western Veil').click()
+  await expect(choice(denoise, 'Framing', 'Wide field')).toHaveAttribute('aria-pressed', 'true')
   await expect(denoise.getByRole('slider')).toHaveAttribute('aria-valuetext', '50% original, 50% denoised')
   await expect(denoise.getByRole('img', { name: 'Western Veil, original' })).toHaveJSProperty('naturalWidth', 1440)
   await expect(denoise.getByRole('img', { name: 'Western Veil, denoised' })).toHaveJSProperty('naturalWidth', 1440)
-  await denoise.getByRole('combobox', { name: 'Display' }).selectOption({ label: 'Original' })
+  await choice(denoise, 'Display', 'Original').click()
   await expect(denoise.getByRole('img')).toHaveAttribute('alt', 'Western Veil, original')
-  await denoise.getByRole('combobox', { name: 'Display' }).selectOption({ label: 'Denoised' })
+  await choice(denoise, 'Display', 'Denoised').click()
   await expect(denoise.getByRole('img')).toHaveAttribute('alt', 'Western Veil, denoised')
 
   const sharpen = page.getByRole('region', { name: 'Sharpen', exact: true })
@@ -158,22 +162,22 @@ test('documents the three models and displays their real-image results', async (
   await sharpened.scrollIntoViewIfNeeded()
   await expect(sharpened).toHaveJSProperty('naturalWidth', 1440)
   await expect(sharpen.locator('pre')).toContainText('--stars 0.50 --rest 0.45')
-  await sharpen.getByRole('combobox', { name: 'Framing' }).selectOption({ label: 'Fainter stars' })
+  await choice(sharpen, 'Framing', 'Fainter stars').click()
   await expect(sharpened).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
-  await sharpen.getByRole('combobox', { name: 'Example' }).selectOption({ label: 'Elephant’s Trunk' })
+  await choice(sharpen, 'Example', 'Elephant’s Trunk').click()
   await expect(sharpen.locator('figcaption')).toContainText('C925 Hα stack')
   for (const layer of ['original', 'sharpened']) {
     const image = sharpen.getByRole('img', { name: `Elephant’s Trunk, ${layer}` })
-    await expect(image).toHaveAttribute('src', `/model-examples/elephant-c925-${layer}.webp`)
+    await expect(image).toHaveAttribute('src', `/model-examples/trainer-mtf/elephant-c925-${layer}.webp`)
     await expect(image).toHaveJSProperty('naturalWidth', 1800)
   }
 
   const starRemoval = page.getByRole('region', { name: 'Star Removal', exact: true })
   await expect(starRemoval.getByText('starless-v1-x74', { exact: true })).toBeVisible()
   await expect(starRemoval.getByRole('slider')).toHaveAttribute('aria-valuetext', '50% original, 50% starless')
-  await starRemoval.getByRole('combobox', { name: 'Framing' }).selectOption({ label: 'Outer star field' })
-  for (const name of ['Starless', 'Original', 'Stars', 'Diffraction spikes']) {
-    await starRemoval.getByRole('combobox', { name: 'Display' }).selectOption({ label: name })
+  await choice(starRemoval, 'Framing', 'Outer star field').click()
+  for (const name of ['Starless', 'Original', 'Stars']) {
+    await choice(starRemoval, 'Display', name).click()
     const image = starRemoval.getByRole('img', { name: `Crescent Nebula, ${name.toLowerCase()}` })
     await image.scrollIntoViewIfNeeded()
     await expect(image).toHaveJSProperty('naturalWidth', 1620)
@@ -181,16 +185,68 @@ test('documents the three models and displays their real-image results', async (
   }
   await expect(starRemoval.locator('pre')).toContainText('--data data/stars-deep-dr4-gaia20.bin')
   await expect(starRemoval.locator('pre')).toContainText('--galaxies-kept 1')
-  await expect(starRemoval.getByText('--galaxies-output galaxies.fits', { exact: true })).toBeVisible()
-  await starRemoval.getByRole('combobox', { name: 'Example' }).selectOption({ label: 'Soul Nebula' })
-  await expect(starRemoval.getByRole('combobox', { name: 'Framing' })).toHaveValue('0')
-  await expect(starRemoval.getByRole('img', { name: 'Soul Nebula, diffraction spikes' })).toBeVisible()
-  for (const name of ['Starless', 'Original', 'Stars', 'Diffraction spikes']) {
-    await starRemoval.getByRole('combobox', { name: 'Display' }).selectOption({ label: name })
+  await expect(starRemoval.getByText('--galaxies-output galaxies.fits --galaxies-kept 0', { exact: true })).toBeVisible()
+  await expect(starRemoval.getByRole('button', { name: 'Diffraction spikes' })).toHaveCount(0)
+  await expect(choice(starRemoval, 'Display', 'Galaxies')).toHaveCount(0)
+  await choice(starRemoval, 'Example', 'Soul Nebula').click()
+  await expect(choice(starRemoval, 'Framing', 'Wide field')).toHaveAttribute('aria-pressed', 'true')
+  await expect(starRemoval.getByRole('img', { name: 'Soul Nebula, stars' })).toBeVisible()
+  for (const name of ['Starless', 'Original', 'Stars']) {
+    await choice(starRemoval, 'Display', name).click()
     await expect(starRemoval.getByRole('img', { name: `Soul Nebula, ${name.toLowerCase()}` })).toHaveJSProperty('naturalWidth', 1620)
   }
+  for (const [section, targets, result] of [
+    [denoise, ['Iris Nebula', 'SNR G132'], 'denoised'],
+    [sharpen, ['NGC 6820', 'California Nebula', 'Cocoon Nebula'], 'sharpened'],
+    [starRemoval, ['North America Nebula', 'Bubble Nebula', 'Deer Lick Group'], 'starless'],
+  ] as const) {
+    await choice(section, 'Display', 'Compare').click()
+    for (const target of targets) {
+      await choice(section, 'Example', target).click()
+      await expect(choice(section, 'Example', target)).toHaveAttribute('aria-pressed', 'true')
+      for (const layer of ['original', result]) {
+        const image = section.getByRole('img', { name: `${target}, ${layer}` })
+        await image.scrollIntoViewIfNeeded()
+        await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      }
+    }
+  }
+
+  await choice(starRemoval, 'Framing', 'Background galaxies').click()
+  await choice(starRemoval, 'Display', 'Galaxies').click()
+  const galaxies = starRemoval.getByRole('img', { name: 'Deer Lick Group, galaxies' })
+  await galaxies.scrollIntoViewIfNeeded()
+  await expect(galaxies).toHaveJSProperty('naturalWidth', 1620)
+  await expect(galaxies).toHaveCSS('transform', 'matrix(1.2, 0, 0, 1.2, 0, 0)')
+  await expect(starRemoval.locator('figcaption')).toContainText('NGC 7335, 7336, 7337, and 7340')
+  await choice(starRemoval, 'Example', 'Crescent Nebula').click()
+  await expect(choice(starRemoval, 'Display', 'Compare')).toHaveAttribute('aria-pressed', 'true')
+  await expect(choice(starRemoval, 'Display', 'Galaxies')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Published model manifest' })).toHaveAttribute('href', 'https://downloads.seiza.fyi/models/v1/manifest.json')
   await expect(page.getByRole('link', { name: 'Get PSF Studio', exact: true })).toHaveAttribute('href', 'https://psf.studio/#download')
+})
+
+test('publishes desktop release notes and links to the shipped builds', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/')
+  const desktop = page.locator('#desktop-downloads')
+  await desktop.getByRole('link', { name: 'Desktop release notes' }).click()
+  await expect(page).toHaveURL('/releases')
+  await expect(page.getByRole('heading', { name: 'Seiza Desktop release notes', level: 1 })).toBeVisible()
+
+  const current = page.getByRole('region', { name: '0.11.1', exact: true })
+  await expect(current.getByRole('heading', { name: 'Match panel backgrounds in expanded mosaics' })).toBeVisible()
+  await expect(current.getByText('Correct broad edge gradients', { exact: true })).toBeVisible()
+  await expect(current.getByRole('link', { name: 'Windows 0.11.1', exact: true })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-win/releases/tag/v0.11.1')
+  await expect(current.getByRole('link', { name: 'macOS 0.11.1', exact: true })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-mac/releases/tag/v0.11.1')
+  await page.getByRole('navigation', { name: 'Desktop releases' }).getByRole('link', { name: '0.11.0', exact: true }).click()
+  await expect(page).toHaveURL('/releases#v0.11.0')
+  await expect(page.getByRole('heading', { name: 'Sharpen and split a linear image into layers' })).toBeVisible()
+  await page.getByRole('link', { name: 'Desktop features', exact: true }).click()
+  await expect(page).toHaveURL('/docs/api#desktop')
+  await expect(page.getByRole('heading', { name: 'Seiza Desktop for Windows and macOS' })).toBeVisible()
+  await expect(page.getByText('Frame analysis', { exact: true })).toBeVisible()
+  await expect(page.getByText('Calibrated stacking and mosaics', { exact: true })).toBeVisible()
 })
 
 test('publishes only indexable public pages in the sitemap', async ({ request }) => {
@@ -203,6 +259,7 @@ test('publishes only indexable public pages in the sitemap', async ({ request })
   expect(sitemap).toContain('<loc>https://seiza.fyi/docs/api</loc>')
   expect(sitemap).toContain('<loc>https://seiza.fyi/data-sources</loc>')
   expect(sitemap).toContain('<loc>https://seiza.fyi/models</loc>')
+  expect(sitemap).toContain('<loc>https://seiza.fyi/releases</loc>')
   expect(sitemap).not.toContain('/solutions/')
 })
 
@@ -259,11 +316,11 @@ test('documents the public, catalog, compatibility, and worker APIs', async ({ p
   await expect(page.getByRole('heading', { name: 'Use Seiza in apps and scripts' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Seiza Desktop on macOS' })).toBeVisible()
   await expect(page.getByText('Apple silicon and Intel on macOS 15 or later', { exact: false })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Seiza Desktop releases for Mac' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-mac/releases/latest')
+  await expect(page.getByRole('link', { name: 'latest signed universal DMG' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-mac/releases/latest')
   await expect(page.getByRole('heading', { name: 'Seiza Desktop on Windows' })).toBeVisible()
   await expect(page.getByText('export H.264 or HEVC MP4 through Windows Media Foundation', { exact: false })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Seiza Desktop for Windows', exact: true })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-win')
-  await expect(page.getByRole('link', { name: 'latest release' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-win/releases/latest')
+  await expect(page.getByRole('link', { name: 'Download the latest x64 MSI' })).toHaveAttribute('href', 'https://github.com/theatrus/seiza-win/releases/latest')
   await expect(page.getByRole('heading', { name: 'PSF Guard: solve, overlay, and grade imaging sequences' })).toBeVisible()
   await expect(page.getByRole('main').getByRole('link', { name: 'PSF Guard' })).toHaveAttribute('href', 'https://github.com/theatrus/psf-guard')
   await expect(page.getByText('find off-target frames, pointing jumps, and drift', { exact: false })).toBeVisible()

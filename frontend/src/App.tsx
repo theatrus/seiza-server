@@ -7,6 +7,7 @@ import { SkyPointer } from './SkyPointer'
 import { useImageZoom, type ImageZoom } from './useImageZoom'
 import { DataSourcesPage } from './DataSources'
 import { ModelReferencesPage } from './ModelReferences'
+import { DesktopReleaseNotesPage } from './DesktopReleases'
 import type { OverlayLayers } from './AstroOverlay'
 import { labelFontSize, type SuggestedDeepSkyCatalogId as DeepSkyCatalogId } from '@seiza/astro-overlay'
 
@@ -301,6 +302,7 @@ export default function App() {
     {path === '/docs/api' && <ApiDocsPage />}
     {path === '/data-sources' && <DataSourcesPage />}
     {path === '/models' && <ModelReferencesPage />}
+    {path === '/releases' && <DesktopReleaseNotesPage />}
     {path === '/signin' && <SignInPage accountsEnabled={authMode === 'accounts'} account={account} solveEnabled={solveUiEnabled} publicApiSolves={publicApiSolves} onAuthenticated={refreshAccount} />}
     {path === '/account' && <AccountPage accountsEnabled={authMode === 'accounts'} account={account} accountChecked={accountChecked} onAccountChanged={refreshAccount} />}
     {solutionMatch && <SolutionPage
@@ -309,7 +311,7 @@ export default function App() {
       satelliteTracksRequested={new URLSearchParams(search).get('satellite_tracks') === 'true'}
       requestedObjects={new URLSearchParams(search).get('include_objects') ?? ''}
     />}
-    {path !== '/' && path !== '/solve' && path !== '/docs/api' && path !== '/data-sources' && path !== '/models' && path !== '/signin' && path !== '/account' && !solutionMatch && <NotFoundPage solveEnabled={solveUiEnabled} />}
+    {path !== '/' && path !== '/solve' && path !== '/docs/api' && path !== '/data-sources' && path !== '/models' && path !== '/releases' && path !== '/signin' && path !== '/account' && !solutionMatch && <NotFoundPage solveEnabled={solveUiEnabled} />}
     <SiteFooter />
   </div>
 }
@@ -325,6 +327,7 @@ function SiteHeader({ accountsEnabled, account, solveEnabled }: { accountsEnable
       <Link to="/">About</Link>
       <a href="/#downloads">Downloads</a>
       <Link to="/models">AI models</Link>
+      <Link to="/releases">Release notes</Link>
       <Link to="/data-sources">Data sources</Link>
       <Link to="/docs/api">API</Link>
       {accountsEnabled && <Link to={account ? '/account' : '/signin'}>{account ? 'Account' : 'Sign in'}</Link>}
@@ -458,11 +461,12 @@ function HomePage({ solveEnabled }: { solveEnabled: boolean }) {
           <img src="/favicon.png" width="40" height="40" alt="" />
           <div>
             <h3 id="desktop-choice">Browse frames in Seiza Desktop</h3>
-            <p>Preview FITS and XISF files in Finder or File Explorer. Open a folder to flip through a night’s exposures, inspect stars or make a quick stack.</p>
+            <p>Review a night’s FITS and XISF frames, measure star quality, and plate-solve locally. Build calibrated stacks and expanded mosaics, then denoise, sharpen, or separate stars from the linear image.</p>
             <p>Making a video? Use the <a href="#parallax-video">parallax tool in Seiza Desktop</a> to fly through a finished image.</p>
+            <div className="text-links"><a href="/docs/api#desktop">Desktop features</a><Link to="/releases">Desktop release notes</Link></div>
           </div>
           <div className="platform-downloads">
-            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />Download for Mac</a><small>Apple silicon and Intel. Install with Homebrew using <code>brew install --cask theatrus/seiza/seiza-mac</code>.</small></div>
+            <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-mac/releases/latest"><DownloadIcon />Download for Mac</a><small>macOS 15+ · Apple silicon and Intel. AI models require Apple silicon. Install with Homebrew using <code>brew install --cask theatrus/seiza/seiza-mac</code>.</small></div>
             <div><a className="button secondary desktop-download" href="https://github.com/theatrus/seiza-win/releases/latest"><DownloadIcon />Download for Windows</a><small>Windows 11 24H2+ · x64 MSI</small></div>
           </div>
         </article>

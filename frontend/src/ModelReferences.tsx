@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 const manifest = 'https://downloads.seiza.fyi/models/v1/manifest.json'
 const cliGuide = 'https://github.com/theatrus/seiza/blob/v0.72.5/seiza-cli/README.md#learned-models-experimental'
-const exampleRoot = '/model-examples'
+const trainerStretch = 'https://github.com/theatrus/seiza/blob/v0.72.5/training/seiza_training/sheets.py#L307'
+const exampleRoot = '/model-examples/trainer-mtf'
 
 type ExampleView = { title: string; origin: string; zoom: number }
 type Layer = { id: string; title: string; description?: string }
@@ -12,6 +13,7 @@ type Example = {
   views: ExampleView[]
   description: string
   layerDescriptions?: Record<string, string>
+  layers?: Layer[]
 }
 const fullField = { title: 'Wide field', origin: 'center', zoom: 1 }
 const denoiseViews = [fullField,
@@ -38,6 +40,18 @@ const denoiseExamples: Example[] = [
       { title: 'Faint background', origin: '86% 82%', zoom: 2 }],
     description: 'In this Hα stack of the Western Veil (Caldwell 34), fine-scale scatter dropped by 40% in a fixed sky patch. Compare the grain surrounding the remnant and the thin filaments of its shell.',
   },
+  {
+    id: 'iris-rgb', title: 'Iris Nebula',
+    views: [fullField, { title: 'Reflection core', origin: '48% 51%', zoom: 2 },
+      { title: 'Dust and sky', origin: '12% 81%', zoom: 2 }],
+    description: 'The Ultracat131 RGB stack shows the Iris Nebula’s blue reflection core and surrounding brown dust. Check the color and fine grain in the faint dust.',
+  },
+  {
+    id: 'g132', title: 'SNR G132',
+    views: [fullField, { title: 'Bright filaments', origin: '42% 46%', zoom: 2 },
+      { title: 'Faint shell', origin: '73% 66%', zoom: 2 }],
+    description: 'A four-exposure O III stack of the G132 supernova remnant from the held-out telescope. Inspect the grain around the line-emitting filaments.',
+  },
 ]
 const sharpenExamples: Example[] = [
   {
@@ -50,6 +64,24 @@ const sharpenExamples: Example[] = [
       { title: 'Stars and emission', origin: '72% 57%', zoom: 2 }],
     description: 'This C925 Hα stack of the Elephant’s Trunk (IC 1396A) integrates 306 exposures totaling 25.5 hours. Compare the rim of the dust column and the nearby stars.',
   },
+  {
+    id: 'ngc6820', title: 'NGC 6820',
+    views: [fullField, { title: 'Pillar and rim', origin: '47% 50%', zoom: 2 },
+      { title: 'Dust ridges', origin: '80% 75%', zoom: 2 }],
+    description: 'A C925 Hα stack of NGC 6820 from the trainer’s validation set. Compare the narrow rim of the dark pillar and nearby stellar profiles.',
+  },
+  {
+    id: 'california', title: 'California Nebula',
+    views: [fullField, { title: 'Emission ridge', origin: '48% 35%', zoom: 2 },
+      { title: 'Dark globules', origin: '75% 67%', zoom: 2 }],
+    description: 'An Ultracat Hα stack of the California Nebula (NGC 1499) from a night used in training. The close views show a bright emission ridge and the small dust structures around it.',
+  },
+  {
+    id: 'cocoon', title: 'Cocoon Nebula',
+    views: [fullField, { title: 'Bright core', origin: '50% 47%', zoom: 2 },
+      { title: 'Dust boundary', origin: '31% 69%', zoom: 2 }],
+    description: 'This C925 stack of the Cocoon Nebula (IC 5146) combines S II, Hα, and O III in false color. Compare the stars and dark ridges running through the emission.',
+  },
 ]
 const starRemovalExamples: Example[] = [
   {
@@ -60,41 +92,66 @@ const starRemovalExamples: Example[] = [
     description: 'The Crescent Nebula (NGC 6888) uses a processed Hα master from the PSF Guard archive and 30,513 candidate positions from Gaia DR4 G≤20.',
   },
   {
-    id: 'soul-layer', title: 'Soul Nebula',
+    id: 'soul-hoo', title: 'Soul Nebula',
     views: [fullField, { title: 'Dark lanes', origin: '45% 59%', zoom: 2 },
       { title: 'Bright emission', origin: '85% 18%', zoom: 2 }],
     layerDescriptions: {
       starless: 'The ridges of emission and dark clouds remain visible after removal of the fitted stars.',
     },
-    description: 'The Heart of the Soul Nebula uses a separate Hα master from the PSF Guard archive and 13,321 candidate positions from Gaia DR4 G≤20.',
+    description: 'This Ultracat131 HOO composition of the Heart of the Soul Nebula uses Hα and O III masters and 9,127 candidate positions from Gaia DR4 G≤20.',
+  },
+  {
+    id: 'north-america', title: 'North America Nebula',
+    views: [fullField, { title: 'Emission front', origin: '46% 42%', zoom: 2 },
+      { title: 'Dust edge', origin: '63% 76%', zoom: 2 }],
+    description: 'This Askar 107PHQ Hα stack of NGC 7000 shows a bright emission front beside an obscuring cloud. Gaia DR4 G≤20 supplies the stellar positions.',
+  },
+  {
+    id: 'bubble', title: 'Bubble Nebula',
+    views: [fullField, { title: 'Bubble rim', origin: '50% 46%', zoom: 2 },
+      { title: 'Outer emission', origin: '69% 70%', zoom: 2 }],
+    description: 'This Askar 107PHQ Hα stack of the Bubble Nebula (NGC 7635) shows its shell and surrounding emission. The run uses Gaia DR4 G≤20.',
+  },
+  {
+    id: 'deer-lick', title: 'Deer Lick Group',
+    views: [fullField, { title: 'NGC 7331', origin: '85% 42%', zoom: 2 },
+      { title: 'Background galaxies', origin: '14% 50%', zoom: 1.2 }],
+    description: 'This C925 luminance stack shows NGC 7331 and its small apparent neighbors. The starless result keeps the galaxies in place.',
+    layers: [{
+      id: 'galaxies',
+      title: 'Galaxies',
+      description: 'The extracted layer shows NGC 7335, 7336, 7337, and 7340 at their cataloged positions. This layer uses its own stretch. The larger NGC 7331 is visible in the Starless view.',
+    }],
   },
 ]
 
+const compare = { id: 'compare', title: 'Compare' }
 const original = { id: 'original', title: 'Original' }
 const denoised = { id: 'denoised', title: 'Denoised' }
 const sharpened = { id: 'sharpened', title: 'Sharpened' }
 const starless = { id: 'starless', title: 'Starless' }
 const starLayers: Layer[] = [
   { id: 'stars', title: 'Stars', description: 'Stellar cores and wings, together with the halo signal moved out of the starless image.' },
-  { id: 'spikes', title: 'Diffraction spikes', description: 'The diffraction spikes are shown with their own stretch.' },
 ]
 
-function ModelPicker({ label, options, value, onChange }: {
+function ModelChoices({ label, options, value, onChange }: {
   label: string
   options: { title: string }[]
   value: number
   onChange: (index: number) => void
 }) {
-  return <label className="model-picker">
-    <span>{label}</span>
-    <select value={value} onChange={event => onChange(Number(event.currentTarget.value))}>
-      {options.map((option, index) => <option key={option.title} value={index}>{option.title}</option>)}
-    </select>
-  </label>
+  return <div className="model-choice-row" role="group" aria-label={label}>
+    <span className="model-choice-label" aria-hidden="true">{label}</span>
+    <div className="model-choices">
+      {options.map((option, index) => <button key={option.title} type="button" aria-pressed={index === value}
+        onClick={() => onChange(index)}>{option.title}</button>)}
+    </div>
+  </div>
 }
 
 function ExampleImage({ example, layer, view }: { example: Example; layer: Layer; view: ExampleView }) {
-  return <img src={`${exampleRoot}/${example.id}-${layer.id}.webp`}
+  const asset = `${example.id}-${layer.id}`
+  return <img key={asset} src={`${exampleRoot}/${asset}.webp`}
     alt={`${example.title}, ${layer.title.toLowerCase()}`}
     width="900" height="600" loading="lazy"
     style={{ transform: `scale(${view.zoom})`, transformOrigin: view.origin }} />
@@ -111,24 +168,23 @@ function ModelGallery({ examples, result, extraLayers = [] }: {
   const [split, setSplit] = useState(50)
   const example = examples[exampleIndex]
   const view = example.views[viewIndex]
-  const displays: Layer[] = [{ id: 'compare', title: 'Compare' }, original, result, ...extraLayers]
+  const sharedDisplays: Layer[] = [compare, original, result, ...extraLayers]
+  const displays = [...sharedDisplays, ...(example.layers ?? [])]
   const display = displays[displayIndex]
   const comparing = display.id === 'compare'
   const resultName = result.title.toLowerCase()
   const note = example.layerDescriptions?.[comparing ? result.id : display.id] ?? display.description
 
   function changeExample(index: number) {
+    if (index === exampleIndex) return
     setExampleIndex(index)
     setViewIndex(0)
     setSplit(50)
+    if (displayIndex >= sharedDisplays.length) setDisplayIndex(0)
   }
 
   return <figure className="model-gallery">
-    <div className="model-picker-row">
-      <ModelPicker label="Example" options={examples} value={exampleIndex} onChange={changeExample} />
-      <ModelPicker label="Framing" options={example.views} value={viewIndex} onChange={setViewIndex} />
-      <ModelPicker label="Display" options={displays} value={displayIndex} onChange={setDisplayIndex} />
-    </div>
+    <ModelChoices label="Example" options={examples} value={exampleIndex} onChange={changeExample} />
     <div className="model-image-viewport">
       {comparing ? <>
         <ExampleImage example={example} layer={original} view={view} />
@@ -152,6 +208,10 @@ function ModelGallery({ examples, result, extraLayers = [] }: {
         aria-valuetext={`${100 - split}% original, ${split}% ${resultName}`}
         onChange={event => setSplit(Number(event.currentTarget.value))} />
     </div>}
+    <div className="model-view-controls">
+      <ModelChoices label="Framing" options={example.views} value={viewIndex} onChange={setViewIndex} />
+      <ModelChoices label="Display" options={displays} value={displayIndex} onChange={setDisplayIndex} />
+    </div>
     <figcaption>
       <p>{example.description}</p>
       {note && <p>{note}</p>}
@@ -160,11 +220,12 @@ function ModelGallery({ examples, result, extraLayers = [] }: {
 }
 
 export function ModelReferencesPage() {
+  const exampleCount = denoiseExamples.length + sharpenExamples.length + starRemovalExamples.length
   return <main className="sources-page models-page">
     <header className="sources-hero model-hero">
       <h1>Denoise, sharpen, and remove stars</h1>
-      <p className="intro">Compare three Seiza models for linear FITS and XISF images. Each model has two examples from independent stacks, with a wider field and close views.</p>
-      <p>The original and processed sides share the same stretch. Examples were processed with Seiza 0.72.5 on CPU.</p>
+      <p className="intro">Compare three Seiza models on {exampleCount} independent nebula, star-field, and galaxy stacks.</p>
+      <p>Each original and processed pair shares a display stretch. Color examples use the curve on luminance. The Iris, Cocoon, and Soul composites use the same Seiza compositor as PSF Studio. <a href={trainerStretch}>See the Seiza trainer’s midtones stretch</a>.</p>
       <nav className="text-links" aria-label="Model guide">
         <a href="#ai-denoise">Denoise</a>
         <a href="#ai-sharpen">Sharpen</a>
@@ -178,9 +239,11 @@ export function ModelReferencesPage() {
         <h2 id="ai-denoise">Denoise</h2>
         <p className="model-name"><code>noise-v1-d33</code></p>
         <p>Adjust fine grain and broader mottling independently. Start with a calibrated linear stack and inspect the background and faint structure at the same stretch.</p>
-        <pre><code>{'seiza model denoise stack.fits -o clean.fits \\\n  --high-amount 0.45 --low-amount 0.25'}</code></pre>
       </div>
       <ModelGallery examples={denoiseExamples} result={denoised} />
+      <div className="model-example-copy model-example-instructions">
+        <pre><code>{'seiza model denoise stack.fits -o clean.fits \\\n  --high-amount 0.45 --low-amount 0.25'}</code></pre>
+      </div>
     </section>
 
     <section className="source-section model-section" aria-labelledby="ai-sharpen">
@@ -188,21 +251,25 @@ export function ModelReferencesPage() {
         <h2 id="ai-sharpen">Sharpen</h2>
         <p className="model-name"><code>sharpen-v1-s102</code></p>
         <p>The model measures star profiles across the image. Set separate target widths for stars and other structure. A smaller fraction asks for more sharpening. Run it while the linear image still has stars to measure.</p>
-        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.50 --rest 0.45 --rolloff 1'}</code></pre>
       </div>
       <ModelGallery examples={sharpenExamples} result={sharpened} />
+      <div className="model-example-copy model-example-instructions">
+        <pre><code>{'seiza model install sharpen-v1-s102\nseiza model sharpen stack.fits -o sharp.fits \\\n  --model sharpen-v1-s102 --stars 0.50 --rest 0.45 --rolloff 1'}</code></pre>
+      </div>
     </section>
 
     <section className="source-section model-section" aria-labelledby="star-removal">
       <div className="model-example-copy">
         <h2 id="star-removal">Star Removal</h2>
         <p className="model-name"><code>starless-v1-x74</code></p>
-        <p>Save aligned linear FITS layers for the starless image, stars, and diffraction spikes. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
-        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --data data/stars-deep-dr4-gaia20.bin \\\n  --stars-output stars.fits --spikes-output spikes.fits \\\n  --halos-kept 0.10 --galaxies-kept 1'}</code></pre>
-        <p>Choose the Gaia DR4 Solver G≤20 set in Seiza Desktop’s catalog settings. With the CLI, pass the deeper catalog file explicitly with <code>--data</code>.</p>
-        <p>In galaxy fields, <code>--galaxies-kept 1</code> keeps galaxy light in the starless image. To extract some of it as a fourth layer, use <code>--galaxies-output galaxies.fits</code> and set <code>--galaxies-kept</code> below 1.</p>
+        <p>Save aligned linear FITS layers for the starless image and the extracted stars. A plate solution and the catalogs installed by <code>seiza setup</code> help distinguish foreground stars projected onto a galaxy from sources that belong to it.</p>
       </div>
       <ModelGallery examples={starRemovalExamples} result={starless} extraLayers={starLayers} />
+      <div className="model-example-copy model-example-instructions">
+        <pre><code>{'seiza model install starless-v1-x74\nseiza model starless stack.fits -o starless.fits \\\n  --model starless-v1-x74 --data data/stars-deep-dr4-gaia20.bin \\\n  --stars-output stars.fits \\\n  --halos-kept 0.10 --galaxies-kept 1'}</code></pre>
+        <p>Choose the Gaia DR4 Solver G≤20 set in Seiza Desktop’s catalog settings. With the CLI, pass the deeper catalog file explicitly with <code>--data</code>.</p>
+        <p>In the Deer Lick Group example, <strong>Starless</strong> shows <code>--galaxies-kept 1</code>. To isolate the cataloged galaxies, as in <strong>Galaxies</strong>, use <code>--galaxies-output galaxies.fits --galaxies-kept 0</code>.</p>
+      </div>
     </section>
 
     <section className="source-section model-run" aria-labelledby="run-models">
