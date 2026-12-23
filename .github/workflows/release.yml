@@ -23,7 +23,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Match the requested, manifest, branch, and tag versions
@@ -51,14 +51,14 @@ jobs:
 
           echo "version=${manifest_version}" >> "${GITHUB_OUTPUT}"
           echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
       - name: Generate documentation from the published Python wheel
         run: |
           python -m pip install --only-binary=:all: 'pdoc==16.0.0' seiza
           python scripts/python-reference/generate.py
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-api-reference
           path: frontend/public/docs/python/seiza.html
@@ -77,14 +77,14 @@ jobs:
           - target: f44
             base: registry.fedoraproject.org/fedora:44
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: python-api-reference
           path: frontend/public/docs/python
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build cached RPM builder image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: packaging/rpm/Containerfile
@@ -96,7 +96,7 @@ jobs:
           cache-from: type=gha,scope=rpm-builder-${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=rpm-builder-${{ matrix.target }}
       - name: Restore RPM compiler caches
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             .rpm-cache/${{ matrix.target }}/cargo
@@ -115,7 +115,7 @@ jobs:
         env:
           CONTAINER_ENGINE: docker
         run: ./packaging/rpm/verify-in-container.sh ${{ matrix.target }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: seiza-server-${{ matrix.target }}-x86_64-rpm
           path: dist/rpm/${{ matrix.target }}/*.rpm
@@ -129,8 +129,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: seiza-server-*-x86_64-rpm
           path: release-artifacts
