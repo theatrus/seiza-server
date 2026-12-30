@@ -203,6 +203,7 @@ export function ModelSpotlight() {
       <h2 id="models-heading">Sharpen the Tulip Nebula.</h2>
       <p>Move the slider across the small stars and branching dust lanes. Both views use the same stretch. Sharpen adjusts the stars and nebula separately.</p>
       <p>In Seiza Desktop, you can also use Denoise to reduce grain or Star Removal to separate stars from the nebula. All three models run locally.</p>
+      <p>You can also run <a href="/docs/api#pixinsight">Sharpen and Denoise in PixInsight</a> before you stretch the image.</p>
       <div className="text-links"><a href="/models">Compare all three models <span aria-hidden="true">→</span></a></div>
     </div>
     <figure className="model-gallery">
@@ -305,13 +306,20 @@ export function ModelReferencesPage() {
 
     <section className="source-section model-run" aria-labelledby="run-models">
       <h2 id="run-models">Where to run them</h2>
-      <div className="source-grid three-up">
+      <div className="source-grid two-up">
         <article className="source-card">
           <h3>Seiza Desktop</h3>
           <div className="source-copy"><p>Open <strong>Processing</strong> for AI Noise Reduction, Sharpen, and Star Removal. Preview and save the four layers as a set. AI tools run on Windows and Apple silicon Macs.</p></div>
           <div className="source-links">
             <a href="https://github.com/theatrus/seiza-win/releases/latest">Windows</a>
             <a href="https://github.com/theatrus/seiza-mac/releases/latest">Mac</a>
+          </div>
+        </article>
+        <article className="source-card" aria-labelledby="pixinsight-models">
+          <h3 id="pixinsight-models">PixInsight</h3>
+          <div className="source-copy"><p>Use <strong>SeizaSharpen</strong> and <strong>SeizaDenoise</strong> on linear grayscale or RGB images. The native module runs locally on Apple silicon Macs, Windows x64 and Linux x64.</p></div>
+          <div className="source-links">
+            <a href="/docs/api#pixinsight">PixInsight process guide</a>
           </div>
         </article>
         <article className="source-card">

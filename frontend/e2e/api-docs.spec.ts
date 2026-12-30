@@ -125,6 +125,27 @@ test('compares the Tulip Nebula on the home page', async ({ page }) => {
   await slider.press('ArrowRight')
   await expect(slider).toHaveAttribute('aria-valuetext', '49% original, 51% sharpened')
   await expect(feature.getByRole('link', { name: 'Compare all three models' })).toHaveAttribute('href', '/models')
+  await expect(feature.getByRole('link', { name: 'Sharpen and Denoise in PixInsight' })).toHaveAttribute('href', '/docs/api#pixinsight')
+})
+
+test('links the two PixInsight processes to a copyable update URL on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/models')
+  const card = page.getByRole('article', { name: 'PixInsight' })
+  await expect(card).toContainText('Apple silicon Macs, Windows x64 and Linux x64')
+  await expect(card).not.toContainText('Star Removal')
+  await card.getByRole('link', { name: 'PixInsight process guide' }).click()
+  await expect(page).toHaveURL('/docs/api#pixinsight')
+  await expect(page.getByRole('heading', { name: 'Seiza for PixInsight' })).toBeInViewport()
+  await expect(page.getByText('PixInsight 1.9.6', { exact: false })).toContainText('shared ONNX Runtime')
+  const repository = page.locator('figure').filter({ hasText: 'PixInsight update repository' })
+  await expect(repository.locator('code')).toHaveText('https://downloads.seiza.fyi/pixinsight/')
+  const copy = repository.getByRole('button')
+  await copy.click()
+  await expect(copy).toHaveText(/^(Copied|Selected)$/)
+  await expect(page.getByText('Process → Seiza', { exact: true })).toBeVisible()
+  const steps = page.getByRole('list', { name: 'PixInsight processes' })
+  await expect(steps.locator('strong')).toHaveText(['SeizaSharpen', 'SeizaDenoise'])
 })
 
 test('documents the three models and displays their real-image results', async ({ page }) => {
