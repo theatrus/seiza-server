@@ -200,6 +200,16 @@ Path("quality.html").write_text(seiza.analysis_html(report), encoding="utf-8")`}
           <div className="api-note"><strong>Fresh astrometry for quality screening</strong><span>PSF Guard also runs fresh Seiza solves across imaging sequences to find off-target frames, pointing jumps, and drift, while keeping catalog-only context separate from pixel-derived evidence. Predicted satellite crossings can be projected through an exposure and checked against nearby trail pixels before PSF Guard proposes a rejection.</span></div>
           <h3>PSF Studio</h3>
           <p>Open stacked channels in <a href="https://psf.studio/">PSF Studio</a> to build a picture with live layers. Use a <a href="https://psf.studio/#seiza-models">Seiza model</a> to sharpen stars or reduce noise before you stretch.</p>
+          <h3 id="pixinsight">Seiza for PixInsight</h3>
+          <p>SeizaSharpen and SeizaDenoise run locally in PixInsight 1.9.6 (build 1713 or later). The module uses PixInsight’s shared ONNX Runtime on Apple silicon Macs (macOS 14 or later), Windows x64 and Linux x64.</p>
+          <p>Open <strong>Resources → Updates → Manage Repositories</strong> and add this address, including the final slash.</p>
+          <CodeExample label="PixInsight update repository" code="https://downloads.seiza.fyi/pixinsight/" />
+          <p>Choose <strong>Check for Updates</strong> and select the Seiza module and both model packages (about 1.45 GB in total). Quit PixInsight to install the updates, then restart it.</p>
+          <p>Open a linear grayscale or RGB image and go to <strong>Process → Seiza</strong>. Sharpen first so the model can measure the stars and background noise in the original image. Denoise before you stretch.</p>
+          <ol className="integration-steps" aria-label="PixInsight processes">
+            <li><strong>SeizaSharpen</strong><span>Adjust <em>Star width</em> and <em>Nonstellar width</em> separately to bring out detail in stars and structures such as dust lanes. Lower values sharpen more.</span></li>
+            <li><strong>SeizaDenoise</strong><span>Use <em>Fine noise</em> for grain and <em>Coarse noise</em> for broader mottling. <em>Split scale (px)</em> sets the boundary between the two.</span></li>
+          </ol>
           <h3>Python: install the Seiza engine with pip</h3>
           <p><a href="https://pypi.org/project/seiza/"><code>pip install seiza</code></a> provides typed Python bindings for star detection, WCS fitting, hinted and blind plate solving, satellite prediction, image calibration, and batch or live stacking. Binary ABI3 wheels support CPython 3.11 and newer on Linux x86_64 and aarch64, macOS universal2, and Windows x64. Solving and other CPU-intensive work release the GIL.</p>
           <div className="api-note"><strong>The same catalogs and results</strong><span><code>seiza.fetch_catalogs()</code> downloads verified data into the shared cache, while <code>seiza.StarCatalog.open()</code> discovers the same <code>seiza setup</code> directories and environment overrides used by the CLI. Solutions expose pixel/world transforms and FITS WCS header cards, including TAN-SIP distortion. See the <a href="https://github.com/theatrus/seiza/tree/main/seiza-py">seiza-py guide and source</a> for complete examples.</span></div>

@@ -372,7 +372,7 @@ dd { margin: 0; color: #d8e6e8; font-family: ui-monospace, monospace; font-size:
 .http-method[data-method="DELETE"] { background: #f49aa9; }
 .http-method[data-method="HEAD"], .http-method[data-method="OPTIONS"] { background: #a9b9ef; }
 .endpoint-row p { margin: 0; color: #829da5; font-size: .8rem; line-height: 1.6; }
-.api-section > h3 { margin: 2.6rem 0 1rem; color: #d9e7e9; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+.api-section > h3 { margin: 2.6rem 0 1rem; scroll-margin-top: 1.5rem; color: #d9e7e9; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
 .integration-steps { display: grid; gap: .75rem; max-width: 880px; margin: 1.8rem 0 2rem; padding: 0; list-style: none; counter-reset: integration-steps; }
 .integration-steps li { display: grid; grid-template-columns: minmax(180px, .42fr) minmax(0, 1.58fr); gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid #294851; counter-increment: integration-steps; }
 .integration-steps li:first-child { border-top: 1px solid #294851; }
